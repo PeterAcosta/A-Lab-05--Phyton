@@ -1,0 +1,97 @@
+{
+	// Prettier - Code formatter para JSON y JSON with Comments
+	"[json][jsonc]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
+		"prettier.objectWrap": "collapse",
+		"prettier.printWidth": 80,
+		"prettier.tabWidth": 4,
+		"prettier.useTabs": true
+	},
+
+	// GUIas de color en el codigo
+	"editor.rulers": [
+		{ "column": 80, "color": "#00ff0033" },
+		{ "column": 120, "color": "#ffd50052" },
+		{ "column": 140, "color": "#ff000067" }
+	],
+	// ENTORNO DE TRABAJO - Configuracion de color de VS CODE
+	"workbench.colorCustomizations": {
+		"titleBar.activeBackground": "#006400",
+		"titleBar.inactiveBackground": "#004d00",
+		"menu.background": "#006400",
+		"menu.foreground": "#ffffff",
+		
+		"menubar.selectionBackground": "#004d00",
+		"menubar.selectionForeground": "#ffffff",
+		"quickInput.background": "#004d00",
+		"quickInput.foreground": "#ffffff",
+		"quickInputList.focusBackground": "#006400",
+		"quickInputList.focusForeground": "#ffffff",
+		"statusBar.background": "#006400",
+		"statusBar.foreground": "#ffffff",
+		// Activity Bar - Barra de extensiones y de iconos de la izquierda
+		"modernActivityBar.background": "#004d00",
+		"modernActivityBarItem.hoverBackground": "#006400",
+		"modernActivityBar.border": "#004d00",
+		"modernUI.shellBackground": "#006400"
+	},
+	"editor.snippetSuggestions": "top",
+	////////////////////////////////////////////////////////////////////////////
+	// PYTHON - Configuracion de entorno virtual y formateo de codigo
+	// "terminal.integrated.enablePersistentSessions": false,
+	// "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    // "python.terminal.activateEnvironment": true,
+	// "python.terminal.useEnvFile": true,
+	// "python.createEnvironment.trigger": "off",
+    // "python.terminal.activateEnvInCurrentTerminal": true,
+	"[python]": {
+		"editor.defaultFormatter": "ms-python.autopep8",
+		"editor.insertSpaces": true,
+		"editor.tabSize": 4,
+		"editor.detectIndentation": false
+	},
+	"pylint.args": ["--max-line-length=140"],
+	"autopep8.args": ["--max-line-length", "140"],
+	"djlint.useVenv": false,
+	"djlint.executablePath": "/home/peter/zWEBs/C-Curso-07-Django-4-2026/.venv/bin/djlint",
+	"djlint.noIndentInnerHtml": true,
+	"files.associations": { "*.html": "django-html", ".djlintrc": "json" },
+	"[django-html]": {
+		"editor.defaultFormatter": "monosans.djlint",
+		"editor.wordWrap": "wordWrapColumn",
+		"editor.wordWrapColumn": 140
+	},
+	"emmet.includeLanguages": { "django-html": "html" },
+	////////////////////////////////////////////////////////////////////////////
+	///////////////// Colores personalizados en el codigo Python ///////////////
+	"workbench.colorTheme": "One Dark Pro",
+	"editor.tokenColorCustomizations": {
+		"[One Dark Pro]": {
+			"textMateRules": [
+				{
+					"scope": "constant.language.python",
+					"settings": { "foreground": "#a012f8" }
+				}
+			]
+		}
+	},
+	////////////////////////////////////////////////////////////////////////////
+	////////////////////////////////////////////////////////////////////////////
+	// "material-icon-theme.folders.color": "#7cb342",
+	///////////////// Iconos personalizados para un proyecto Python + Django ////////
+	/* Es necesario hacer un enlace simbolico para que funcione el tema de 
+	iconos personalizado: con el siguiente comando en la terminal:
+	ln -s /home/peter/zWEBs/0-Base/my-icons /home/peter/.vscode/extensions/my-icons  */
+	"material-icon-theme.folders.associations": {
+		"templates": "src",
+		"templatetags": "src",
+		"staticfiles": "Stack",
+		// Mi Django proyecto iconos personalizados //////////
+		"django": "../../../../my-icons/folder-django-2",
+		".django_source": "../../../../my-icons/folder-django-3",
+		".venv": "../../../../my-icons/folder-django-venv",
+		"mystore": "../../../../my-icons/folder-django-1", // Proyecto Django Iconos personalizado //////////
+		"comments": "../../../../my-icons/folder-green-2",
+		"elements": "../../../../my-icons/folder-green-2"
+	}
+}
