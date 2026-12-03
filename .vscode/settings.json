@@ -94,11 +94,11 @@
 		"staticfiles": "Stack",
 		
 		".venv": "../../../../my-icons/folder-django-venv",
-		"mysite": "../../../../my-icons/folder-django-1"
+		"mysite": "../../../../my-icons/folder-django-1",
 
 		// "django": "../../../../my-icons/folder-django-2",
 		// ".django_source": "../../../../my-icons/folder-django-3",
-		// "comments": "../../../../my-icons/folder-green-2",
+		"users": "../../../../my-icons/folder-green-1",
 		// "elements": "../../../../my-icons/folder-green-2"
 	}
 }
