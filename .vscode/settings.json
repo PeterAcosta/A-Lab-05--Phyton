@@ -86,12 +86,14 @@
 		"templates": "src",
 		"templatetags": "src",
 		"staticfiles": "Stack",
+
 		// Mi Django proyecto iconos personalizados //////////
 		".venv": "../../../../my-icons/folder-django-venv",
-		"django": "../../../../my-icons/folder-django-2",
-		".django_source": "../../../../my-icons/folder-django-3",
 		"mysite": "../../../../my-icons/folder-django-1", // Proyecto Django Iconos personalizado //////////
-		"comments": "../../../../my-icons/folder-green-2",
-		"elements": "../../../../my-icons/folder-green-2"
+
+		// "django": "../../../../my-icons/folder-django-2",
+		// ".django_source": "../../../../my-icons/folder-django-3",
+		// "comments": "../../../../my-icons/folder-green-2",
+		// "elements": "../../../../my-icons/folder-green-2"
 	}
 }
