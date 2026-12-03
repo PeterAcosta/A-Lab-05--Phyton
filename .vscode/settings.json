@@ -20,7 +20,7 @@
 		"titleBar.inactiveBackground": "#004d00",
 		"menu.background": "#006400",
 		"menu.foreground": "#ffffff",
-		
+
 		"menubar.selectionBackground": "#004d00",
 		"menubar.selectionForeground": "#ffffff",
 		"quickInput.background": "#004d00",
@@ -40,10 +40,10 @@
 	// PYTHON - Configuracion de entorno virtual y formateo de codigo
 	// "terminal.integrated.enablePersistentSessions": false,
 	// "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-    // "python.terminal.activateEnvironment": true,
+	// "python.terminal.activateEnvironment": true,
 	// "python.terminal.useEnvFile": true,
 	// "python.createEnvironment.trigger": "off",
-    // "python.terminal.activateEnvInCurrentTerminal": true,
+	// "python.terminal.activateEnvInCurrentTerminal": true,
 	"[python]": {
 		"editor.defaultFormatter": "ms-python.autopep8",
 		"editor.insertSpaces": true,
@@ -87,9 +87,10 @@
 		"templatetags": "src",
 		"staticfiles": "Stack",
 
-		// Mi Django proyecto iconos personalizados //////////
+		// CUSTOM DJANGO PROJECT ICONS
+		// WARNING: Commenting out or removing these lines disables these custom icons.
 		".venv": "../../../../my-icons/folder-django-venv",
-		"mysite": "../../../../my-icons/folder-django-1", // Proyecto Django Iconos personalizado //////////
+		"mysite": "../../../../my-icons/folder-django-1"
 
 		// "django": "../../../../my-icons/folder-django-2",
 		// ".django_source": "../../../../my-icons/folder-django-3",
