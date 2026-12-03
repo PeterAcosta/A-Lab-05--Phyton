@@ -1,0 +1,18 @@
+# Archivo  .gitignore
+
+## Bytecode compilado de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+## Directorio del Ambiente Virtual 
+.venv
+
+## Variables de entorno
+.env
+
+# Archivos y carpetas de Django
+.django_source
+
+db.sqlite3
