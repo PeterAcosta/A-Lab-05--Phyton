@@ -77,18 +77,22 @@
 	},
 	////////////////////////////////////////////////////////////////////////////
 	////////////////////////////////////////////////////////////////////////////
-	// "material-icon-theme.folders.color": "#7cb342",
 	///////////////// Iconos personalizados para un proyecto Python + Django ////////
 	/* Es necesario hacer un enlace simbolico para que funcione el tema de 
 	iconos personalizado: con el siguiente comando en la terminal:
 	ln -s /home/peter/zWEBs/0-Base/my-icons /home/peter/.vscode/extensions/my-icons  */
 	"material-icon-theme.folders.associations": {
+		// CUSTOM DJANGO PROJECT ICONS
+		// WARNING: Commenting out or removing these lines disables these custom icons.
+
+		// "material-icon-theme.folders.color": "#7cb342",
+		"01-Django-full-stack": "home",
+		"02-Django-REST-framework":"home",
+
 		"templates": "src",
 		"templatetags": "src",
 		"staticfiles": "Stack",
-
-		// CUSTOM DJANGO PROJECT ICONS
-		// WARNING: Commenting out or removing these lines disables these custom icons.
+		
 		".venv": "../../../../my-icons/folder-django-venv",
 		"mysite": "../../../../my-icons/folder-django-1"
 
