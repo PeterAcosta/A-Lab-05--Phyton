@@ -11,4 +11,4 @@ DEBUG = True
 SECRET_KEY = "clave-insegura-solo-para-desarrollo"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
