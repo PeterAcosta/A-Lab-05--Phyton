@@ -1,3 +1,5 @@
 # Applications
 
-Place the different applications of your Django project here.
+Place the Django applications for this project here.
+
+
