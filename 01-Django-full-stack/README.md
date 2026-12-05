@@ -10,7 +10,6 @@ cd mysite
 python manage.py migrate 	# NOTE: First time, or whenever migrations change
 python manage.py runserver
 ```
-Open http://127.0.0.1:8000/
 
 
 
@@ -23,4 +22,5 @@ cd mysite
 python manage.py runserver
 ```
 
+Open http://127.0.0.1:8000/
 
