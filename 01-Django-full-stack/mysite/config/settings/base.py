@@ -19,20 +19,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-## SECURITY WARNING: keep the secret key used in production secret!
-## NOTE: This goes in development.py and production.py
+# SECURITY WARNING: keep the secret key used in production secret!
+# NOTE: This goes in development.py and production.py
 # SECRET_KEY = 'django-insecure-%inw2iadqz9xgn^(%&gmxpdwi-(b_#^lpc5d@3gv20ra+a-+@8'
 
-## SECURITY WARNING: don't run with debug turned on in production!
-## NOTE: This goes in development.py and production.py
+# SECURITY WARNING: don't run with debug turned on in production!
+# NOTE: This goes in development.py and production.py
 # DEBUG = True
 
-## NOTE: This goes in development.py and production.py
-#ALLOWED_HOSTS = []
+# NOTE: This goes in development.py and production.py
+# ALLOWED_HOSTS = []
 
 
 # Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -40,9 +39,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    "apps.users",
-    
+
+    # Local applications (explicit configuration)
+    'apps.users.apps.UsersConfig',
 ]
+
+# CUSTOM USER MODEL
+AUTH_USER_MODEL = "users.User"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
