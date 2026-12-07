@@ -12,4 +12,5 @@ class UsersConfig(AppConfig):
 
     # name = 'users'
     default_auto_field = "django.db.models.BigAutoField"
-    name = "apps.users"
+    name = 'apps.users'
+    label = 'users'

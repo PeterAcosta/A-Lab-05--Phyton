@@ -4,7 +4,7 @@ This module defines the models for the users application in the Django project.
 """
 
 from django.contrib.auth.models import AbstractUser
-from django.db import models
+# from django.db import models
 
 # Create your models here.
 
@@ -31,4 +31,3 @@ class User(AbstractUser):
         - date_joined
     """
     pass
-
