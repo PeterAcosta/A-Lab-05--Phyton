@@ -1,6 +1,16 @@
 """
 Models for the users application.
 This module defines the models for the users application in the Django project.
+
+- User: Represents a person's identity and authentication.
+- Profile: Represents additional information about that person.
+
+NOTE: If, in the future, an application requires profile pictures,
+biographies, phone numbers, and addresses, a Profile model
+can be created and related to User.
+
+This avoids cluttering the authentication model with information
+that not all projects need.
 """
 
 from django.contrib.auth.models import AbstractUser

@@ -11,9 +11,6 @@ python manage.py migrate 	# NOTE: First time, or whenever migrations change
 python manage.py runserver
 ```
 
-
-
-
 ## Start the development server
 ```bash
 cd 01-Django-full-stack
@@ -21,9 +18,6 @@ source .venv/bin/activate
 cd mysite
 python manage.py runserver
 ```
-
-Open http://127.0.0.1:8000/
-
 
 
 ## Migrations
@@ -35,3 +29,5 @@ python manage.py makemigrations users
 python manage.py makemigrations   # el resto de tus apps (company, etc.)
 python manage.py migrate
 ```
+
+Open http://127.0.0.1:8000/
