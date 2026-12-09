@@ -1,0 +1,12 @@
+{% extends "users/base.html" %}
+
+{% block title %}User Details{% endblock %}
+
+{% block content %}
+    <h2>User Details</h2>
+    <p>Username: {{ user.username }}</p>
+    <p>Email: {{ user.email }}</p>
+    <p>First name: {{ user.first_name }}</p>
+    <p>Last name: {{ user.last_name }}</p>
+    <a href="{% url 'users:user_list' %}">Back to users</a>
+{% endblock %}

@@ -1,14 +1,20 @@
-
 """
 Views for the users application.
+
+This module defines the class-based views used to manage users,
+including listing, displaying details, and creating new users.
 """
 
-from django.views.generic import DetailView, ListView
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DetailView, ListView
+
+from .forms import CustomUserCreationForm
 from .models import User
 
 
 class UserListView(ListView):
     """Display a list of users."""
+
     model = User
     template_name = 'users/user_list.html'
     context_object_name = 'users'
@@ -18,6 +24,16 @@ class UserListView(ListView):
 
 class UserDetailView(DetailView):
     """Display the details of a user."""
+
     model = User
     template_name = 'users/user_detail.html'
     context_object_name = 'user'
+
+
+class UserCreateView(CreateView):
+    """Create a new user."""
+
+    model = User
+    form_class = CustomUserCreationForm
+    template_name = 'users/user_form.html'
+    success_url = reverse_lazy('users:user_list')
