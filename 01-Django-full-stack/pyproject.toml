@@ -9,8 +9,14 @@ dependencies = [
 ]
 
 
+[dependency-groups]
+dev = [
+    "djlint>=1.54.8",
+]
+
+
 [tool.djlint]
-# `djlint : Django Linter Configuration
+# djlint : Django Linter Configuration
 profile = "django"
 max_line_length = 140
 max_attribute_length = 140
@@ -23,5 +29,3 @@ blank_line_after_tag = "load,extends,include,endblock"
 # H006 img sin width/height, H014 líneas en blanco de más,
 # H021 estilos inline, H030 meta description
 ignore = "H006,H014,H021,H030"
-
-
