@@ -1,13 +1,24 @@
 {% extends "users/base.html" %}
 
-{% block title %}Create User{% endblock %}
+{% block title %}
+    {% if object %}
+        Edit User
+    {% else %}
+        Create User
+    {% endif %}
+{% endblock %}
 
 {% block content %}
-    <h2>Create User</h2>
+    {% if object %}
+        <h2>Edit User</h2>
+		<p>ID: {{ object.pk }}</p>
+    {% else %}
+        <h2>Create User</h2>
+    {% endif %}
     <form method='post'>
         {% csrf_token %}
         {{ form.as_p }}
-        <button type='submit'>Create User</button>
+        <button type='submit'>{% if object %}Save Changes{% else %}Create User{% endif %}</button>
     </form>
     <a href="{% url 'users:user_list' %}">Cancel</a>
 {% endblock %}

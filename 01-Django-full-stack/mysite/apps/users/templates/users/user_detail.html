@@ -4,9 +4,12 @@
 
 {% block content %}
     <h2>User Details</h2>
+	<p>ID: {{ user.pk }}</p>
     <p>Username: {{ user.username }}</p>
     <p>Email: {{ user.email }}</p>
     <p>First name: {{ user.first_name }}</p>
     <p>Last name: {{ user.last_name }}</p>
+	<a href="{% url 'users:user_update' user.pk %}">Edit user</a>
     <a href="{% url 'users:user_list' %}">Back to users</a>
 {% endblock %}
+
