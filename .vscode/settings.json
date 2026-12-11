@@ -38,7 +38,7 @@
 	"editor.snippetSuggestions": "top",
 	////////////////////////////////////////////////////////////////////////////
 	// PYTHON - Configuracion de entorno virtual y formateo de codigo
-	// "terminal.integrated.enablePersistentSessions": false,
+	"terminal.integrated.enablePersistentSessions": false,
 	// "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
 	// "python.terminal.activateEnvironment": true,
 	// "python.terminal.useEnvFile": true,
