@@ -6,7 +6,7 @@ This module defines the class-based views used to manage users,
 including listing, displaying details, creating, and updating users.
 """
 
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import CustomUserChangeForm, CustomUserCreationForm
@@ -42,6 +42,10 @@ class UserUpdateView(UpdateView):
     model = User
     form_class = CustomUserChangeForm
     template_name = 'users/user_form.html'
-    success_url = reverse_lazy('users:user_list')
 
-
+    def get_success_url(self):
+        """Redirect to the updated user's detail page."""
+        return reverse(
+            'users:user_detail',
+            kwargs={'pk': self.object.pk},
+        )

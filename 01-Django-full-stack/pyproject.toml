@@ -11,8 +11,15 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "autopep8>=2.3.2",
     "djlint>=1.54.8",
+    "pylint>=4.2.0",
+    "pylint-django>=2.8.0",
 ]
+
+[tool.autopep8]
+max_line_length = 140
+indent_size = 4
 
 
 [tool.djlint]

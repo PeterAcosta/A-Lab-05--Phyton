@@ -32,6 +32,7 @@ from .models import User
 
 class UserCreationFormTests(TestCase):
     """Tests for the CustomUserCreationForm."""
+
     def test_valid_data_creates_user(self):
         """Test that valid data creates a new user."""
         data = {
@@ -82,6 +83,7 @@ class UserCreationFormTests(TestCase):
 
 class UserChangeFormTests(TestCase):
     """Tests for the CustomUserChangeForm."""
+
     def setUp(self):
         """Create a user for the tests."""
         self.user = User.objects.create_user(

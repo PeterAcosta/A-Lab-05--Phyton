@@ -9,8 +9,13 @@ load-plugins=pylint_django
 
 
 [PYLINT_DJANGO]
-django-settings-module=mysite.settings
+django-settings-module=config.settings.dev
 
+
+
+[DESIGN]
+# Allow Django's class-based views to use multiple inheritance:
+max-parents=12
 
 [FORMAT]
 # Longitud de línea (Django suele necesitar más)
