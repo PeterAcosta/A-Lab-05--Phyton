@@ -7,7 +7,7 @@ including listing, displaying details, creating, and updating users.
 """
 
 from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView, DeleteView
 
 from .forms import CustomUserChangeForm, CustomUserCreationForm
 from .models import User
@@ -49,3 +49,12 @@ class UserUpdateView(UpdateView):
             'users:user_detail',
             kwargs={'pk': self.object.pk},
         )
+
+
+class UserDeleteView(DeleteView):  # pylint: disable=too-many-ancestors
+    """Delete an existing user."""
+
+    model = User
+    template_name = 'users/user_confirm_delete.html'
+    success_url = reverse_lazy('users:user_list')
+    context_object_name = 'user'
