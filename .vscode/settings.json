@@ -36,6 +36,17 @@
 		"modernUI.shellBackground": "#006400"
 	},
 	"editor.snippetSuggestions": "top",
+
+	////////////////////////////////////////////////////////////////////////////
+	// FILES - Automatic cleanup on save
+	"files.trimTrailingWhitespace": true,
+	"files.insertFinalNewline": true,
+	"files.trimFinalNewlines": true,
+
+	////////////////////////////////////////////////////////////////////////////
+	// MARKDOWN - Preserve intentional Markdown line breaks
+	"[markdown]": { "files.trimTrailingWhitespace": false },
+
 	////////////////////////////////////////////////////////////////////////////
 	// PYTHON - Configuracion de entorno virtual y formateo de codigo
 	"terminal.integrated.enablePersistentSessions": false,
@@ -55,8 +66,8 @@
 	"pylint.importStrategy": "fromEnvironment",
 	"pylint.cwd": "${workspaceFolder}/01-Django-full-stack",
 
-	// "autopep8.args": ["--max-line-length", "140"],
 	"autopep8.importStrategy": "fromEnvironment",
+	"autopep8.args": ["--max-line-length", "140"],
 
 	"djlint.useVenv": true,
 	// "djlint.executablePath": "${workspaceFolder}/.venv/bin/djlint",
@@ -87,7 +98,7 @@
 	////////////////////////////////////////////////////////////////////////////
 	////////////////////////////////////////////////////////////////////////////
 	///////////////// Iconos personalizados para un proyecto Python + Django ////////
-	/* Es necesario hacer un enlace simbolico para que funcione el tema de 
+	/* Es necesario hacer un enlace simbolico para que funcione el tema de
 	iconos personalizado: con el siguiente comando en la terminal:
 	ln -s /home/peter/zWEBs/0-Base/my-icons /home/peter/.vscode/extensions/my-icons  */
 	"material-icon-theme.folders.associations": {
