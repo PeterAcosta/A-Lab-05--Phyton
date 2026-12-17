@@ -58,13 +58,15 @@
 	"autopep8.args": ["--max-line-length", "140"],
 	"autopep8.importStrategy": "fromEnvironment",
 
-	
 	"djlint.useVenv": true,
 	// "djlint.executablePath": "${workspaceFolder}/.venv/bin/djlint",
 	"djlint.noIndentInnerHtml": true,
 	"files.associations": { "*.html": "django-html", ".djlintrc": "json" },
 	"[django-html]": {
 		"editor.defaultFormatter": "monosans.djlint",
+		"editor.insertSpaces": true,
+		"editor.tabSize": 4,
+		"editor.detectIndentation": false,
 		"editor.wordWrap": "wordWrapColumn",
 		"editor.wordWrapColumn": 140
 	},
@@ -107,6 +109,5 @@
 		// ".django_source": "../../../../my-icons/folder-django-3",
 		"users": "../../../../my-icons/folder-green-1"
 		// "elements": "../../../../my-icons/folder-green-2"
-	},
-	
+	}
 }

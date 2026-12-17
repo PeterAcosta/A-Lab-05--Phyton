@@ -25,12 +25,12 @@ max-line-length=140
 [MESSAGES CONTROL]
 # Desactivar advertencias específicas
 disable=
+#    no-member,                   ### Django crea atributos dinámicamente
+#    import-error,                ### A veces hay falsos positivos
     missing-docstring,           ### No requerir docstrings en todo
     too-few-public-methods,      ### Clases simples de Django
     invalid-name,                ### Nombres cortos como "pk" son normales
-    no-member,                   ### Django crea atributos dinámicamente
     too-many-ancestors,          ### Las vistas de Django heredan mucho
-    import-error,                ### A veces hay falsos positivos
     fixme,                       ### Permitir comentarios TODO
     broad-except,                ### Permitir except Exception en algunos casos
     unused-argument              ### Argumentos no usados en vistas Django	
