@@ -50,8 +50,15 @@
 		"editor.tabSize": 4,
 		"editor.detectIndentation": false
 	},
-	"pylint.args": ["--max-line-length=140"],
+
+	// "pylint.args": ["--max-line-length=140"],
+	"pylint.importStrategy": "fromEnvironment",
+	"pylint.cwd": "${workspaceFolder}/01-Django-full-stack",
+
 	"autopep8.args": ["--max-line-length", "140"],
+	"autopep8.importStrategy": "fromEnvironment",
+
+	
 	"djlint.useVenv": true,
 	// "djlint.executablePath": "${workspaceFolder}/.venv/bin/djlint",
 	"djlint.noIndentInnerHtml": true,
@@ -87,18 +94,19 @@
 
 		// "material-icon-theme.folders.color": "#7cb342",
 		"01-Django-full-stack": "home",
-		"02-Django-REST-framework":"home",
+		"02-Django-REST-framework": "home",
 
 		"templates": "src",
 		"templatetags": "src",
 		"staticfiles": "Stack",
-		
+
 		".venv": "../../../../my-icons/folder-django-venv",
 		"mysite": "../../../../my-icons/folder-django-1",
 
 		// "django": "../../../../my-icons/folder-django-2",
 		// ".django_source": "../../../../my-icons/folder-django-3",
-		"users": "../../../../my-icons/folder-green-1",
+		"users": "../../../../my-icons/folder-green-1"
 		// "elements": "../../../../my-icons/folder-green-2"
-	}
+	},
+	
 }
