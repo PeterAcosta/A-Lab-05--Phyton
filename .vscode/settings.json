@@ -55,7 +55,7 @@
 	"pylint.importStrategy": "fromEnvironment",
 	"pylint.cwd": "${workspaceFolder}/01-Django-full-stack",
 
-	"autopep8.args": ["--max-line-length", "140"],
+	// "autopep8.args": ["--max-line-length", "140"],
 	"autopep8.importStrategy": "fromEnvironment",
 
 	"djlint.useVenv": true,

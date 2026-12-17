@@ -6,6 +6,7 @@
 
 [MASTER]
 load-plugins=pylint_django
+ignore=migrations,.venv,__pycache__
 
 
 [PYLINT_DJANGO]
