@@ -53,7 +53,6 @@ class UserUpdateView(UpdateView):
 
 class UserDeleteView(DeleteView):  # pylint: disable=too-many-ancestors
     """Delete an existing user."""
-
     model = User
     template_name = 'users/user_confirm_delete.html'
     success_url = reverse_lazy('users:user_list')
