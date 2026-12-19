@@ -1,0 +1,10 @@
+{% for message in messages %}
+    <div class="message {{ message.tags }}" role="status">
+        {% include "components/icon.html" with name="circle-check" %}
+
+        <span>{{ message }}</span>
+        <button type="button" class="icon-button" aria-label="Cerrar aviso" data-dismiss>
+            {% include "components/icon.html" with name="x" %}
+        </button>
+    </div>
+{% endfor %}

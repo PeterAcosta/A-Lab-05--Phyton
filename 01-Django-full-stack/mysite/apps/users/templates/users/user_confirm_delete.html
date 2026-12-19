@@ -1,14 +1,33 @@
 {% extends "users/base.html" %}
 
+{% block title %}Eliminar usuario{% endblock %}
+
+{% block section %}Eliminar usuario{% endblock %}
+
 {% block content %}
-    <h1>Delete user</h1>
-    <p>
-        Are you sure you want to delete
-        <strong>{{ user.username }}</strong>?
-    </p>
-    <form method="post">
+    <form method="post" class="panel confirmation">
         {% csrf_token %}
-        <button type="submit">Confirm deletion</button>
-        <a href="{% url 'users:user_detail' user.pk %}">Cancel</a>
+        <div class="panel-body">
+            {% include "components/icon.html" with name="triangle-alert" %}
+
+            <h1>¿Eliminar usuario?</h1>
+            <p>Se eliminarán la cuenta y sus datos de perfil. Esta acción no se puede deshacer.</p>
+            <div class="identity">
+                {% include "users/includes/avatar.html" with account=target_user %}
+
+                <div class="identity-text">
+                    <strong>{{ target_user.get_full_name|default:target_user.username }}</strong>
+                    <span>@{{ target_user.username }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="panel-actions">
+            <a class="button" href="{% url 'users:user_detail' target_user.pk %}{{ view.directory_query }}">Cancelar</a>
+            <button type="submit" class="button destructive">
+                {% include "components/icon.html" with name="trash2" %}
+
+                Eliminar usuario
+            </button>
+        </div>
     </form>
 {% endblock %}

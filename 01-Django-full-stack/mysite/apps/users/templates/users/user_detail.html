@@ -1,15 +1,79 @@
 {% extends "users/base.html" %}
 
-{% block title %}User Details{% endblock %}
+{% block title %}Perfil de {{ target_user.username }}{% endblock %}
+
+{% block section %}Perfil{% endblock %}
 
 {% block content %}
-    <h2>User Details</h2>
-    <p>ID: {{ user.pk }}</p>
-    <p>Username: {{ user.username }}</p>
-    <p>Email: {{ user.email }}</p>
-    <p>First name: {{ user.first_name }}</p>
-    <p>Last name: {{ user.last_name }}</p>
-    <a href="{% url 'users:user_update' user.pk %}">Edit user</a>
-    <a href="{% url 'users:user_delete' user.pk %}">Delete user</a>
-    <a href="{% url 'users:user_list' %}">Back to users</a>
+    <div class="record">
+        {% include "users/includes/back.html" %}
+
+        <section class="panel profile" aria-labelledby="profile-title">
+            <div class="profile-heading">
+                {% include "users/includes/avatar.html" with account=target_user %}
+
+                <div>
+                    <h1 id="profile-title">{{ target_user.get_full_name|default:target_user.username }}</h1>
+                    <p>@{{ target_user.username }} · ID {{ target_user.pk }}</p>
+                </div>
+                {% include "users/includes/status.html" with account=target_user %}
+            </div>
+            <dl class="profile-data">
+                <div>
+                    <dt>Nombre</dt>
+                    <dd>
+                        {{ target_user.first_name|default:"Sin especificar" }}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Apellido</dt>
+                    <dd>
+                        {{ target_user.last_name|default:"Sin especificar" }}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Correo electrónico</dt>
+                    <dd>
+                        {{ target_user.email|default:"Sin correo" }}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Rol</dt>
+                    <dd>
+                        {% include "users/includes/role.html" with account=target_user %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Fecha de alta</dt>
+                    <dd>
+                        <time datetime="{{ target_user.date_joined|date:'c' }}"
+                              data-date="long">{{ target_user.date_joined|date:"j \d\e F \d\e Y" }}</time>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Último acceso</dt>
+                    <dd>
+                        {% if target_user.last_login %}
+                            <time datetime="{{ target_user.last_login|date:'c' }}"
+                                  data-date="withTime">{{ target_user.last_login|date:"j M Y, H:i T" }}</time>
+                        {% else %}
+                            Sin accesos
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+            <div class="panel-actions">
+                <a class="button plain danger" href="{% url 'users:user_delete' target_user.pk %}{{ view.directory_query }}">
+                    {% include "components/icon.html" with name="trash2" %}
+
+                    Eliminar
+                </a>
+                <a class="button primary" href="{% url 'users:user_update' target_user.pk %}{{ view.directory_query }}">
+                    {% include "components/icon.html" with name="pencil" %}
+
+                    Editar usuario
+                </a>
+            </div>
+        </section>
+    </div>
 {% endblock %}

@@ -1,0 +1,7 @@
+<span class="avatar" data-tone="{{ account.pk|stringformat:'d'|last }}" aria-hidden="true">
+    {% if account.get_full_name %}
+        {{ account.first_name|first|upper }}{{ account.last_name|first|upper }}
+    {% else %}
+        {{ account.username|slice:":2"|upper }}
+    {% endif %}
+</span>

@@ -1,24 +1,70 @@
 {% extends "users/base.html" %}
 
 {% block title %}
-    {% if object %}
-        Edit User
-    {% else %}
-        Create User
-    {% endif %}
+    {% if object %}Editar usuario{% else %}Nuevo usuario{% endif %}
+{% endblock %}
+
+{% block section %}
+    {% if object %}Editar usuario{% else %}Nuevo usuario{% endif %}
 {% endblock %}
 
 {% block content %}
-    {% if object %}
-        <h2>Edit User</h2>
-        <p>ID: {{ object.pk }}</p>
-    {% else %}
-        <h2>Create User</h2>
-    {% endif %}
-    <form method='post'>
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type='submit'>{% if object %}Save Changes{% else %}Create User{% endif %}</button>
-    </form>
-    <a href="{% url 'users:user_list' %}">Cancel</a>
+    <div class="record">
+        {% include "users/includes/back.html" %}
+
+        <header class="page-heading">
+            <div>
+                <h1>{% if object %}Editar usuario{% else %}Nuevo usuario{% endif %}</h1>
+                {% if object %}<p>ID {{ object.pk }}</p>{% endif %}
+                <p>Los campos con asterisco (*) son obligatorios.</p>
+            </div>
+        </header>
+        <form class="panel profile-form" method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="form-alert" role="alert">
+                    Revisá los campos indicados antes de guardar.
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            <fieldset>
+                <legend>
+                    {% include "components/icon.html" with name="id-card" %}
+
+                    Datos del perfil
+                </legend>
+                <div class="field-grid">
+                    {% include "components/field.html" with field=form.username label="Nombre de usuario" %}
+                    {% include "components/field.html" with field=form.email label="Correo electrónico" %}
+                    {% include "components/field.html" with field=form.first_name label="Nombre" %}
+                    {% include "components/field.html" with field=form.last_name label="Apellido" %}
+                </div>
+            </fieldset>
+            {% if not object %}
+                <fieldset>
+                    <legend>
+                        {% include "components/icon.html" with name="shield-check" %}
+
+                        Contraseña inicial
+                    </legend>
+                    <div class="field-grid">
+                        {% include "components/field.html" with field=form.password1 label="Contraseña" %}
+                        {% include "components/field.html" with field=form.password2 label="Confirmar contraseña" %}
+                    </div>
+                </fieldset>
+            {% endif %}
+            <div class="panel-actions">
+                {% if object %}
+                    <a class="button" href="{% url 'users:user_detail' object.pk %}{{ view.directory_query }}">Cancelar</a>
+                {% else %}
+                    <a class="button" href="{% url 'users:user_list' %}{{ view.directory_query }}">Cancelar</a>
+                {% endif %}
+                <button type="submit" class="button primary">
+                    {% include "components/icon.html" with name="check" %}
+
+                    {% if object %}Guardar cambios{% else %}Crear usuario{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
 {% endblock %}

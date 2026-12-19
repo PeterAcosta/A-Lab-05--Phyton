@@ -1,0 +1,48 @@
+<tr>
+    <th scope="row">
+        <a class="identity" href="{% url 'users:user_detail' account.pk %}{{ view.directory_query }}">
+            {% include "users/includes/avatar.html" %}
+
+            <span class="identity-text">
+                <strong>{{ account.get_full_name|default:account.username }}</strong>
+                <span class="username">@{{ account.username }}</span>
+                {% if account.email %}<span class="compact-email" title="{{ account.email }}">{{ account.email }}</span>{% endif %}
+            </span>
+        </a>
+    </th>
+    <td class="email">
+        <span title="{{ account.email }}">{{ account.email|default:"Sin correo" }}</span>
+    </td>
+    <td>
+        {% include "users/includes/role.html" %}
+    </td>
+    <td>
+        {% include "users/includes/status.html" %}
+    </td>
+    <td class="joined">
+        <span>Alta</span>
+        <time datetime="{{ account.date_joined|date:'c' }}" data-date="short">{{ account.date_joined|date:"j M Y" }}</time>
+    </td>
+    <td>
+        <div class="actions">
+            <a class="icon-button"
+               href="{% url 'users:user_detail' account.pk %}{{ view.directory_query }}"
+               title="Ver perfil"
+               aria-label="Ver perfil de {{ account.username }}">
+                {% include "components/icon.html" with name="eye" %}
+            </a>
+            <a class="icon-button"
+               href="{% url 'users:user_update' account.pk %}{{ view.directory_query }}"
+               title="Editar"
+               aria-label="Editar a {{ account.username }}">
+                {% include "components/icon.html" with name="pencil" %}
+            </a>
+            <a class="icon-button danger"
+               href="{% url 'users:user_delete' account.pk %}{{ view.directory_query }}"
+               title="Eliminar"
+               aria-label="Eliminar a {{ account.username }}">
+                {% include "components/icon.html" with name="trash2" %}
+            </a>
+        </div>
+    </td>
+</tr>

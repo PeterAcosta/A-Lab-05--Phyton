@@ -1,27 +1,67 @@
 {% extends "users/base.html" %}
 
-{% block title %}User List{% endblock %}
+{% load static %}
+
+{% block scripts %}
+    <script src="{% static 'users/directory.js' %}" defer></script>
+{% endblock %}
+
+{% block title %}Usuarios{% endblock %}
 
 {% block content %}
-    <h2>User List</h2>
-    <a href="{% url 'users:user_create' %}" class="button">Create new user</a>
-    <ul>
-        {% for user in users %}
-            <li>
-                <a href="{% url 'users:user_detail' user.pk %}">{{ user.id }}</a>
-                <a href="{% url 'users:user_detail' user.pk %}">{{ user.username }}</a>
-            </li>
-        {% empty %}
-            <li>No users found.</li>
-        {% endfor %}
-    </ul>
-    {% if is_paginated %}
-        {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+    <header class="page-heading">
+        <div>
+            <h1>Usuarios</h1>
+            <p>Gestioná las cuentas de tu espacio de trabajo.</p>
+        </div>
+        <a class="button primary" href="{% url 'users:user_create' %}">
+            {% include "components/icon.html" with name="plus" %}
+
+            Nuevo usuario
+        </a>
+    </header>
+    <section class="metrics" aria-label="Resumen de todas las cuentas">
+        {% include "users/includes/metric.html" with label="Total de usuarios" count=total_count art="total" %}
+        {% include "users/includes/metric.html" with label="Usuarios activos" count=active_count art="active" %}
+        {% include "users/includes/metric.html" with label="Nuevos en 30 días" count=new_count art="new" %}
+    </section>
+    <section class="panel directory" aria-labelledby="directory-title">
+        {% include "users/includes/toolbar.html" %}
+
+        {% if users %}
+            <table aria-labelledby="directory-title">
+                <thead>
+                    <tr>
+                        <th scope="col">Usuario</th>
+                        <th scope="col">Correo electrónico</th>
+                        <th scope="col">Rol</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Fecha de alta</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in users %}
+                        {% include "users/includes/row.html" %}
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% include "components/pagination.html" %}
+
+        {% else %}
+            <div class="empty-state">
+                {% include "components/icon.html" with name="user-round-search" %}
+
+                {% if total_count %}
+                    <h3>No hay coincidencias</h3>
+                    <p>Probá con otro nombre o cambiá los filtros.</p>
+                    <a class="button" href="{% url 'users:user_list' %}">Ver todos los usuarios</a>
+                {% else %}
+                    <h3>Tu directorio está vacío</h3>
+                    <p>Creá la primera cuenta para empezar.</p>
+                    <a class="button primary" href="{% url 'users:user_create' %}">Crear primer usuario</a>
+                {% endif %}
+            </div>
         {% endif %}
-        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-        {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}">Next</a>
-        {% endif %}
-    {% endif %}
+    </section>
 {% endblock %}

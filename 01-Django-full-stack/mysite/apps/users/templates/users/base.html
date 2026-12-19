@@ -1,24 +1,37 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset='UTF-8'>
-    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-    <title>
-        {% block title %}Users{% endblock %}
-    </title>
-</head>
-<body>
-    <header>
-        <h1>Users Application</h1>
-        <nav>
-            <a href="{% url 'users:user_list' %}">Users</a>
-        </nav>
-    </header>
-    <main>
-        {% block content %}{% endblock %}
-    </main>
-    <footer>
-        <p>Users Application</p>
-    </footer>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'users/users.css' %}">
+{% endblock %}
+
+{% block navigation %}
+    {% include "users/includes/navigation.html" %}
+{% endblock %}
+
+{% block tools %}
+    <button type="button" class="nav-link help-link" id="open-help">
+        {% include "components/icon.html" with name="circle-help" %}
+
+        Ayuda y atajos
+        <kbd>?</kbd>
+    </button>
+{% endblock %}
+
+{% block breadcrumbs %}
+    {% include "components/icon.html" with name="chevron-right" %}
+
+    <a href="{% url 'users:user_list' %}">Usuarios</a>
+    {% if request.resolver_match.url_name != "user_list" %}
+        {% include "components/icon.html" with name="chevron-right" %}
+
+        <span>
+            {% block section %}{% endblock %}
+        </span>
+    {% endif %}
+{% endblock %}
+
+{% block dialogs %}
+    {% include "users/includes/help.html" %}
+{% endblock %}

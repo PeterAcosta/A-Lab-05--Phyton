@@ -1,0 +1,199 @@
+"""Integration tests for the user directory and its forms."""
+
+import re
+from datetime import timedelta
+from html import unescape
+from secrets import token_urlsafe
+from urllib.parse import parse_qsl, urlsplit
+
+from django.contrib import messages
+from django.test import Client, TestCase
+from django.urls import reverse
+from django.utils import timezone, translation
+from django.utils.html import escape
+
+from .models import User
+
+
+class UserDirectoryTests(TestCase):
+    """Check directory results, counts and navigation together."""
+
+    @classmethod
+    def setUpTestData(cls):
+        now = timezone.now()
+        cls.admin = User.objects.create_superuser(
+            username='zoe', first_name='Ana', last_name='Costa', date_joined=now - timedelta(days=2),
+        )
+        cls.staff = User.objects.create_user(
+            username='ben', first_name='Carla', last_name='Paz', is_staff=True, date_joined=now,
+        )
+        cls.member = User.objects.create_user(
+            username='alex', first_name='Bruno', last_name='Luna', email='contact@example.org',
+            is_active=False, date_joined=now - timedelta(days=45),
+        )
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+        self.url = reverse('users:user_list')
+
+    def test_home_redirects_to_directory(self):
+        self.assertRedirects(self.client.get('/'), self.url)
+
+    def test_search_by_username_name_and_email(self):
+        for term in ('alex', 'BRUNO', 'Luna', 'Bruno Luna', 'contact@'):
+            with self.subTest(term=term):
+                response = self.client.get(self.url, {'q': term})
+                self.assertEqual(list(response.context['users']), [self.member])
+
+    def test_search_treats_unicode_and_punctuation_as_literal_text(self):
+        user = User.objects.create_user(username='oscar', first_name='Óscar', last_name='Muñoz')
+        for term in ('óscar', 'MUÑOZ'):
+            response = self.client.get(self.url, {'q': term})
+            self.assertEqual(list(response.context['users']), [user])
+        self.assertEqual(list(self.client.get(self.url, {'q': 'ó.*'}).context['users']), [])
+
+    def test_detail_links_back_to_the_filtered_directory(self):
+        options = '?status=inactive&role=member&page=1'
+        url = reverse('users:user_detail', args=[self.member.pk])
+        self.assertContains(self.client.get(self.url + options), escape(url + options))
+        self.assertContains(self.client.get(url + options), escape(self.url + options))
+
+    def test_filters_are_combined_and_counts_remain_global(self):
+        response = self.client.get(self.url, {'status': 'active', 'role': 'staff'})
+        self.assertEqual(list(response.context['users']), [self.staff])
+        for key, count in {'total_count': 3, 'active_count': 2, 'inactive_count': 1, 'new_count': 2}.items():
+            self.assertEqual(response.context[key], count)
+
+        response = self.client.get(self.url, {'status': 'inactive', 'role': 'admin'})
+        self.assertEqual(list(response.context['users']), [])
+        response = self.client.get(self.url, {'role': 'admin'})
+        self.assertEqual(list(response.context['users']), [self.admin])
+
+    def test_ordering_and_invalid_parameters(self):
+        cases = [
+            ({'sort': 'name'}, [self.admin, self.member, self.staff]),
+            ({'sort': 'newest'}, [self.staff, self.admin, self.member]),
+            ({'sort': 'oldest'}, [self.member, self.admin, self.staff]),
+            ({'sort': 'unknown', 'role': 'unknown', 'status': 'unknown'}, [self.member, self.staff, self.admin]),
+        ]
+        for params, expected in cases:
+            with self.subTest(params=params):
+                response = self.client.get(self.url, params)
+                self.assertEqual(list(response.context['users']), expected)
+
+    def test_pagination_keeps_search_filters_and_sort(self):
+        User.objects.bulk_create([User(username=f'person{i:02}', first_name='A & B') for i in range(11)])
+        params = {'q': 'A & B', 'status': 'active', 'role': 'member', 'sort': 'oldest'}
+        response = self.client.get(self.url, params)
+        self.assertEqual(len(response.context['users']), 10)
+        links = re.findall(r'''href=["']([^"']+)["']''', response.content.decode())
+        queries = [dict(parse_qsl(urlsplit(unescape(url)).query)) for url in links]
+        self.assertIn({**params, 'page': '2'}, queries)
+        second_page = self.client.get(self.url, {**params, 'page': 2})
+        self.assertEqual(len(second_page.context['users']), 1)
+
+
+class UserViewTests(TestCase):
+    """Exercise the full form cycle including redirects and feedback."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser(username='manager')
+        cls.member = User.objects.create_user(username='alex', email='alex@example.org')
+        cls.directory = reverse('users:user_list')
+        cls.create = reverse('users:user_create')
+        cls.detail = reverse('users:user_detail', args=[cls.member.pk])
+        cls.update = reverse('users:user_update', args=[cls.member.pk])
+        cls.delete = reverse('users:user_delete', args=[cls.member.pk])
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def assert_success(self, response, destination):
+        self.assertRedirects(response, destination)
+        feedback = [msg for msg in response.context['messages'] if msg.level == messages.SUCCESS]
+        self.assertTrue(feedback)
+        self.assertContains(response, escape(str(feedback[0])))
+
+    def test_create_user(self):
+        password = token_urlsafe(24)
+        data = {'username': 'new-user', 'email': 'new@example.org', 'password1': password, 'password2': password}
+        response = self.client.post(self.create, data, follow=True)
+        self.assert_success(response, self.directory)
+        user = User.objects.get(username='new-user')
+        self.assertEqual(user.email, data['email'])
+        self.assertTrue(user.check_password(password))
+
+    def test_creation_requires_a_valid_email(self):
+        password = token_urlsafe(24)
+        data = {'username': 'new-user', 'password1': password, 'password2': password}
+        for fields, code in [({}, 'required'), ({'email': '   '}, 'required'), ({'email': 'invalid'}, 'invalid')]:
+            with self.subTest(fields=fields):
+                response = self.client.post(self.create, {**data, **fields})
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context['form'].has_error('email', code))
+                self.assertFalse(User.objects.filter(username='new-user').exists())
+
+    def test_edit_cannot_clear_or_invalidate_email(self):
+        for email, code in [('', 'required'), ('   ', 'required'), ('invalid', 'invalid')]:
+            with self.subTest(email=email):
+                response = self.client.post(self.update, {'username': self.member.username, 'email': email})
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context['form'].has_error('email', code))
+                self.member.refresh_from_db()
+                self.assertEqual(self.member.email, 'alex@example.org')
+
+    def test_invalid_submission_displays_errors_without_creating_user(self):
+        response = self.client.post(self.create, {'username': 'new-user'})
+        form = response.context['form']
+        with translation.override('es'):
+            self.assertContains(response, escape(form.errors['password1'][0]))
+        self.assertFalse(User.objects.filter(username='new-user').exists())
+
+    def test_detail_and_edit_refer_to_the_selected_account(self):
+        detail = self.client.get(self.detail)
+        edit = self.client.get(self.update)
+        for response in (detail, edit):
+            self.assertEqual(response.context['target_user'], self.member)
+            self.assertContains(response, self.member.email)
+        self.assertNotIn('password', edit.context['form'].fields)
+
+    def test_edit_rejects_another_username_even_with_different_case(self):
+        response = self.client.post(self.update, {'username': self.admin.username.upper(), 'email': self.member.email})
+        self.assertIn('username', response.context['form'].errors)
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.username, 'alex')
+
+    def test_edit_only_changes_profile_fields(self):
+        original_password = self.member.password
+        data = {
+            'username': 'renamed', 'email': 'new@example.org', 'password': token_urlsafe(24),
+            'is_staff': True, 'is_superuser': True, 'is_active': False,
+        }
+        response = self.client.post(self.update, data, follow=True)
+        self.assert_success(response, self.detail)
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.username, 'renamed')
+        self.assertEqual(self.member.email, 'new@example.org')
+        self.assertEqual(self.member.password, original_password)
+        self.assertFalse(self.member.is_superuser)
+        self.assertFalse(self.member.is_staff)
+        self.assertTrue(self.member.is_active)
+
+    def test_delete_requires_confirmation_and_only_removes_selected_user(self):
+        response = self.client.get(self.delete)
+        self.assertContains(response, self.member.username)
+        self.assertTrue(User.objects.filter(pk=self.member.pk).exists())
+        self.assert_success(self.client.post(self.delete, follow=True), self.directory)
+        self.assertFalse(User.objects.filter(pk=self.member.pk).exists())
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        for url in (self.detail, self.update, self.delete):
+            self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_forms_include_and_require_csrf_tokens(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.admin)
+        for url in (self.create, self.update, self.delete):
+            with self.subTest(url=url):
+                self.assertContains(client.get(url), 'csrfmiddlewaretoken')
+                self.assertEqual(client.post(url).status_code, 403)

@@ -1,0 +1,9 @@
+{% load static %}
+
+<div class="metric metric-{{ art }}">
+    <div>
+        <span>{{ label }}</span>
+        <strong>{{ count }}</strong>
+    </div>
+    <img src="{% static 'users/' %}{{ art }}.svg" alt="" width="120" height="100">
+</div>

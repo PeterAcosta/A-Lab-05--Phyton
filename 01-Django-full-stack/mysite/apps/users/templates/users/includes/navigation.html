@@ -1,0 +1,34 @@
+{% url 'users:user_list' as directory %}
+{% with current=request.resolver_match.url_name %}
+    <nav aria-label="Usuarios">
+        <p class="nav-label">Principal</p>
+        <a class="nav-link"
+           href="{{ directory }}"
+           {% if current != 'user_create' and not status and not role %}aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="users" %}
+
+            Usuarios
+        </a>
+        <a class="nav-link" href="{% url 'users:user_create' %}" {% if current == 'user_create' %}aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="user-plus" %}
+
+            Nuevo usuario
+        </a>
+        <p class="nav-label">Vistas rápidas</p>
+        <a class="nav-link" href="{{ directory }}?status=active" {% if status == 'active' and not role %}aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="user-round-check" %}
+
+            Activos
+        </a>
+        <a class="nav-link" href="{{ directory }}?status=inactive" {% if status == 'inactive' and not role %}aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="user-round-minus" %}
+
+            Inactivos
+        </a>
+        <a class="nav-link" href="{{ directory }}?role=admin" {% if role == 'admin' and not status %}aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="shield-check" %}
+
+            Administradores
+        </a>
+    </nav>
+{% endwith %}

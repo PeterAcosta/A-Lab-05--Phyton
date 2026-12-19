@@ -1,0 +1,34 @@
+<dialog class="panel help" id="help" aria-labelledby="help-title">
+    <form method="dialog" class="panel-header">
+        <h2 id="help-title">Ayuda y atajos</h2>
+        <button type="submit" class="icon-button" aria-label="Cerrar ayuda">
+            {% include "components/icon.html" with name="x" %}
+        </button>
+    </form>
+    <div class="panel-body">
+        <p>Buscá por nombre, usuario o correo y presioná Enter. Podés combinar la búsqueda con los filtros de estado y rol.</p>
+        <p>Seleccioná un nombre para ver la ficha. Desde allí podés editar los datos o confirmar la eliminación de la cuenta.</p>
+        <dl class="shortcuts">
+            {% if request.resolver_match.url_name == "user_list" %}
+                <div>
+                    <dt>Buscar en el directorio</dt>
+                    <dd>
+                        <kbd>/</kbd>
+                    </dd>
+                </div>
+            {% endif %}
+            <div>
+                <dt>Abrir esta ayuda</dt>
+                <dd>
+                    <kbd>?</kbd>
+                </dd>
+            </div>
+            <div>
+                <dt>Cerrar menú o ayuda</dt>
+                <dd>
+                    <kbd>Esc</kbd>
+                </dd>
+            </div>
+        </dl>
+    </div>
+</dialog>
