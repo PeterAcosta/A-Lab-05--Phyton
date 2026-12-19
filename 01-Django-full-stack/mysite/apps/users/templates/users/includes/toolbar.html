@@ -1,17 +1,17 @@
-<form class="toolbar" action="{% url 'users:user_list' %}" method="get" role="search" aria-label="Buscar y filtrar usuarios">
+<form class="toolbar" action="{% url 'users:user_list' %}" method="get" role="search" aria-label="Search and filter users">
     <h2 id="directory-title">
-        Directorio <span class="count">{{ paginator.count }}</span>
+        Directory <span class="count">{{ paginator.count }}</span>
     </h2>
     <div class="search">
-        <button type="submit" aria-label="Buscar">
+        <button type="submit" aria-label="Search">
             {% include "components/icon.html" with name="search" %}
         </button>
         <input type="search"
                name="q"
                id="search"
                value="{{ q }}"
-               placeholder="Buscar usuarios..."
-               aria-label="Buscar por nombre, usuario o correo"
+               placeholder="Search users..."
+               aria-label="Search by name, username or email"
                aria-keyshortcuts="/">
         <kbd>/</kbd>
     </div>
@@ -21,38 +21,38 @@
             aria-expanded="true">
         {% include "components/icon.html" with name="sliders-horizontal" %}
 
-        Filtros
+        Filters
     </button>
     <label class="sort">
         {% include "components/icon.html" with name="arrow-up-down" %}
 
-        <select name="sort" aria-label="Ordenar por">
-            <option value="username" {% if sort == "username" %}selected{% endif %}>Usuario (A-Z)</option>
-            <option value="name" {% if sort == "name" %}selected{% endif %}>Nombre (A-Z)</option>
-            <option value="newest" {% if sort == "newest" %}selected{% endif %}>Más recientes</option>
-            <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Más antiguos</option>
+        <select name="sort" aria-label="Sort by">
+            <option value="username" {% if sort == "username" %}selected{% endif %}>Username (A–Z)</option>
+            <option value="name" {% if sort == "name" %}selected{% endif %}>Name (A–Z)</option>
+            <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest first</option>
+            <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest first</option>
         </select>
         {% include "components/icon.html" with name="chevron-down" %}
     </label>
     <div class="filters" id="filters" {% if status or role %}data-active{% endif %}>
         <label>
-            Estado
+            Status
             <select name="status">
-                <option value="">Todos ({{ total_count }})</option>
-                <option value="active" {% if status == "active" %}selected{% endif %}>Activos ({{ active_count }})</option>
-                <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactivos ({{ inactive_count }})</option>
+                <option value="">All ({{ total_count }})</option>
+                <option value="active" {% if status == "active" %}selected{% endif %}>Active ({{ active_count }})</option>
+                <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive ({{ inactive_count }})</option>
             </select>
         </label>
         <label>
-            Rol
+            Role
             <select name="role">
-                <option value="">Todos los roles</option>
-                <option value="admin" {% if role == "admin" %}selected{% endif %}>Administrador</option>
-                <option value="staff" {% if role == "staff" %}selected{% endif %}>Personal</option>
-                <option value="member" {% if role == "member" %}selected{% endif %}>Miembro</option>
+                <option value="">All roles</option>
+                <option value="admin" {% if role == "admin" %}selected{% endif %}>Administrator</option>
+                <option value="staff" {% if role == "staff" %}selected{% endif %}>Staff</option>
+                <option value="member" {% if role == "member" %}selected{% endif %}>Member</option>
             </select>
         </label>
-        <button class="button primary" type="submit">Aplicar filtros</button>
-        <a class="button plain" href="{% url 'users:user_list' %}">Limpiar</a>
+        <button class="button primary" type="submit">Apply filters</button>
+        <a class="button plain" href="{% url 'users:user_list' %}">Clear all</a>
     </div>
 </form>

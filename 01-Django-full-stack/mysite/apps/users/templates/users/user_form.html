@@ -1,11 +1,11 @@
 {% extends "users/base.html" %}
 
 {% block title %}
-    {% if object %}Editar usuario{% else %}Nuevo usuario{% endif %}
+    {% if object %}Edit user{% else %}New user{% endif %}
 {% endblock %}
 
 {% block section %}
-    {% if object %}Editar usuario{% else %}Nuevo usuario{% endif %}
+    {% if object %}Edit user{% else %}New user{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -14,16 +14,16 @@
 
         <header class="page-heading">
             <div>
-                <h1>{% if object %}Editar usuario{% else %}Nuevo usuario{% endif %}</h1>
+                <h1>{% if object %}Edit user{% else %}New user{% endif %}</h1>
                 {% if object %}<p>ID {{ object.pk }}</p>{% endif %}
-                <p>Los campos con asterisco (*) son obligatorios.</p>
+                <p>Fields marked with an asterisk (*) are required.</p>
             </div>
         </header>
         <form class="panel profile-form" method="post">
             {% csrf_token %}
             {% if form.errors %}
                 <div class="form-alert" role="alert">
-                    Revisá los campos indicados antes de guardar.
+                    Correct the highlighted fields before saving.
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
@@ -31,13 +31,13 @@
                 <legend>
                     {% include "components/icon.html" with name="id-card" %}
 
-                    Datos del perfil
+                    Profile details
                 </legend>
                 <div class="field-grid">
-                    {% include "components/field.html" with field=form.username label="Nombre de usuario" %}
-                    {% include "components/field.html" with field=form.email label="Correo electrónico" %}
-                    {% include "components/field.html" with field=form.first_name label="Nombre" %}
-                    {% include "components/field.html" with field=form.last_name label="Apellido" %}
+                    {% include "components/field.html" with field=form.username label="Username" %}
+                    {% include "components/field.html" with field=form.email label="Email address" %}
+                    {% include "components/field.html" with field=form.first_name label="First name" %}
+                    {% include "components/field.html" with field=form.last_name label="Last name" %}
                 </div>
             </fieldset>
             {% if not object %}
@@ -45,24 +45,24 @@
                     <legend>
                         {% include "components/icon.html" with name="shield-check" %}
 
-                        Contraseña inicial
+                        Set a password
                     </legend>
                     <div class="field-grid">
-                        {% include "components/field.html" with field=form.password1 label="Contraseña" %}
-                        {% include "components/field.html" with field=form.password2 label="Confirmar contraseña" %}
+                        {% include "components/field.html" with field=form.password1 label="Password" %}
+                        {% include "components/field.html" with field=form.password2 label="Confirm password" %}
                     </div>
                 </fieldset>
             {% endif %}
             <div class="panel-actions">
                 {% if object %}
-                    <a class="button" href="{% url 'users:user_detail' object.pk %}{{ view.directory_query }}">Cancelar</a>
+                    <a class="button" href="{% url 'users:user_detail' object.pk %}{{ view.directory_query }}">Cancel</a>
                 {% else %}
-                    <a class="button" href="{% url 'users:user_list' %}{{ view.directory_query }}">Cancelar</a>
+                    <a class="button" href="{% url 'users:user_list' %}{{ view.directory_query }}">Cancel</a>
                 {% endif %}
                 <button type="submit" class="button primary">
                     {% include "components/icon.html" with name="check" %}
 
-                    {% if object %}Guardar cambios{% else %}Crear usuario{% endif %}
+                    {% if object %}Save changes{% else %}Create user{% endif %}
                 </button>
             </div>
         </form>

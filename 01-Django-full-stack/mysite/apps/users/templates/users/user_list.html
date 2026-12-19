@@ -6,24 +6,24 @@
     <script src="{% static 'users/directory.js' %}" defer></script>
 {% endblock %}
 
-{% block title %}Usuarios{% endblock %}
+{% block title %}Users{% endblock %}
 
 {% block content %}
     <header class="page-heading">
         <div>
-            <h1>Usuarios</h1>
-            <p>Gestioná las cuentas de tu espacio de trabajo.</p>
+            <h1>Users</h1>
+            <p>Manage user accounts in your workspace.</p>
         </div>
         <a class="button primary" href="{% url 'users:user_create' %}">
             {% include "components/icon.html" with name="plus" %}
 
-            Nuevo usuario
+            New user
         </a>
     </header>
-    <section class="metrics" aria-label="Resumen de todas las cuentas">
-        {% include "users/includes/metric.html" with label="Total de usuarios" count=total_count art="total" %}
-        {% include "users/includes/metric.html" with label="Usuarios activos" count=active_count art="active" %}
-        {% include "users/includes/metric.html" with label="Nuevos en 30 días" count=new_count art="new" %}
+    <section class="metrics" aria-label="Account overview">
+        {% include "users/includes/metric.html" with label="Total users" count=total_count art="total" %}
+        {% include "users/includes/metric.html" with label="Active users" count=active_count art="active" %}
+        {% include "users/includes/metric.html" with label="New in the last 30 days" count=new_count art="new" %}
     </section>
     <section class="panel directory" aria-labelledby="directory-title">
         {% include "users/includes/toolbar.html" %}
@@ -32,12 +32,12 @@
             <table aria-labelledby="directory-title">
                 <thead>
                     <tr>
-                        <th scope="col">Usuario</th>
-                        <th scope="col">Correo electrónico</th>
-                        <th scope="col">Rol</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Fecha de alta</th>
-                        <th scope="col">Acciones</th>
+                        <th scope="col">User</th>
+                        <th scope="col">Email address</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Date joined</th>
+                        <th scope="col">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -53,13 +53,13 @@
                 {% include "components/icon.html" with name="user-round-search" %}
 
                 {% if total_count %}
-                    <h3>No hay coincidencias</h3>
-                    <p>Probá con otro nombre o cambiá los filtros.</p>
-                    <a class="button" href="{% url 'users:user_list' %}">Ver todos los usuarios</a>
+                    <h3>No users found</h3>
+                    <p>Try a different name or adjust your filters.</p>
+                    <a class="button" href="{% url 'users:user_list' %}">View all users</a>
                 {% else %}
-                    <h3>Tu directorio está vacío</h3>
-                    <p>Creá la primera cuenta para empezar.</p>
-                    <a class="button primary" href="{% url 'users:user_create' %}">Crear primer usuario</a>
+                    <h3>Your directory is empty</h3>
+                    <p>Create your first account to get started.</p>
+                    <a class="button primary" href="{% url 'users:user_create' %}">Create first user</a>
                 {% endif %}
             </div>
         {% endif %}

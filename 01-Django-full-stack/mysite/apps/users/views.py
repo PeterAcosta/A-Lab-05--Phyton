@@ -111,7 +111,7 @@ class UserCreateView(SuccessMessageMixin, CreateView):
     form_class = CustomUserCreationForm
     template_name = 'users/user_form.html'
     success_url = reverse_lazy('users:user_list')
-    success_message = 'Usuario %(username)s creado correctamente.'
+    success_message = 'User %(username)s created.'
 
 
 class UserUpdateView(DirectoryNavigationMixin, SuccessMessageMixin, UpdateView):
@@ -120,7 +120,7 @@ class UserUpdateView(DirectoryNavigationMixin, SuccessMessageMixin, UpdateView):
     form_class = CustomUserChangeForm
     template_name = 'users/user_form.html'
     context_object_name = 'target_user'
-    success_message = 'Usuario %(username)s actualizado correctamente.'
+    success_message = 'User %(username)s updated.'
 
     def get_success_url(self):
         """Redirect to the updated user's detail page."""
@@ -132,7 +132,7 @@ class UserDeleteView(DirectoryNavigationMixin, SuccessMessageMixin, DeleteView):
     model = User
     template_name = 'users/user_confirm_delete.html'
     context_object_name = 'target_user'
-    success_message = 'Usuario eliminado correctamente.'
+    success_message = 'User deleted.'
 
     def get_success_url(self):
         return reverse('users:user_list') + self.directory_query

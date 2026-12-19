@@ -14,7 +14,7 @@
     <button type="button" class="nav-link help-link" id="open-help">
         {% include "components/icon.html" with name="circle-help" %}
 
-        Ayuda y atajos
+        Help &amp; shortcuts
         <kbd>?</kbd>
     </button>
 {% endblock %}
@@ -22,7 +22,7 @@
 {% block breadcrumbs %}
     {% include "components/icon.html" with name="chevron-right" %}
 
-    <a href="{% url 'users:user_list' %}">Usuarios</a>
+    <a href="{% url 'users:user_list' %}">Users</a>
     {% if request.resolver_match.url_name != "user_list" %}
         {% include "components/icon.html" with name="chevron-right" %}
 

@@ -11,7 +11,7 @@
         </a>
     </th>
     <td class="email">
-        <span title="{{ account.email }}">{{ account.email|default:"Sin correo" }}</span>
+        <span title="{{ account.email }}">{{ account.email|default:"No email address" }}</span>
     </td>
     <td>
         {% include "users/includes/role.html" %}
@@ -20,27 +20,27 @@
         {% include "users/includes/status.html" %}
     </td>
     <td class="joined">
-        <span>Alta</span>
-        <time datetime="{{ account.date_joined|date:'c' }}" data-date="short">{{ account.date_joined|date:"j M Y" }}</time>
+        <span>Joined</span>
+        <time datetime="{{ account.date_joined|date:'c' }}" data-date="short">{{ account.date_joined|date:"M j, Y" }}</time>
     </td>
     <td>
         <div class="actions">
             <a class="icon-button"
                href="{% url 'users:user_detail' account.pk %}{{ view.directory_query }}"
-               title="Ver perfil"
-               aria-label="Ver perfil de {{ account.username }}">
+               title="View profile"
+               aria-label="View profile for {{ account.username }}">
                 {% include "components/icon.html" with name="eye" %}
             </a>
             <a class="icon-button"
                href="{% url 'users:user_update' account.pk %}{{ view.directory_query }}"
-               title="Editar"
-               aria-label="Editar a {{ account.username }}">
+               title="Edit"
+               aria-label="Edit {{ account.username }}">
                 {% include "components/icon.html" with name="pencil" %}
             </a>
             <a class="icon-button danger"
                href="{% url 'users:user_delete' account.pk %}{{ view.directory_query }}"
-               title="Eliminar"
-               aria-label="Eliminar a {{ account.username }}">
+               title="Delete"
+               aria-label="Delete {{ account.username }}">
                 {% include "components/icon.html" with name="trash2" %}
             </a>
         </div>

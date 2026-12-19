@@ -6,7 +6,7 @@ const themeKey = root.dataset.brand.toLowerCase() + "-theme";
 function applyTheme(theme) {
     root.dataset.theme = theme;
     themeButton.setAttribute("aria-pressed", String(theme === "dark"));
-    themeButton.title = theme === "dark" ? "Usar modo claro" : "Usar modo oscuro";
+    themeButton.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
 }
 
 try {
@@ -70,9 +70,9 @@ document.addEventListener("keydown", event => {
 
 // Display dates in the browser's time zone. Django provides the fallback.
 const dates = {
-    long: new Intl.DateTimeFormat("es-AR", { dateStyle: "long" }),
-    withTime: new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short" }),
-    short: new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" }),
+    long: new Intl.DateTimeFormat(root.lang, { dateStyle: "long" }),
+    withTime: new Intl.DateTimeFormat(root.lang, { dateStyle: "medium", timeStyle: "short" }),
+    short: new Intl.DateTimeFormat(root.lang, { dateStyle: "medium" }),
 };
 document.querySelectorAll("time[data-date]").forEach(element => {
     element.textContent = dates[element.dataset.date].format(new Date(element.dateTime));

@@ -1,8 +1,8 @@
 {% extends "users/base.html" %}
 
-{% block title %}Perfil de {{ target_user.username }}{% endblock %}
+{% block title %}Profile · {{ target_user.username }}{% endblock %}
 
-{% block section %}Perfil{% endblock %}
+{% block section %}Profile{% endblock %}
 
 {% block content %}
     <div class="record">
@@ -20,44 +20,44 @@
             </div>
             <dl class="profile-data">
                 <div>
-                    <dt>Nombre</dt>
+                    <dt>First name</dt>
                     <dd>
-                        {{ target_user.first_name|default:"Sin especificar" }}
+                        {{ target_user.first_name|default:"Not provided" }}
                     </dd>
                 </div>
                 <div>
-                    <dt>Apellido</dt>
+                    <dt>Last name</dt>
                     <dd>
-                        {{ target_user.last_name|default:"Sin especificar" }}
+                        {{ target_user.last_name|default:"Not provided" }}
                     </dd>
                 </div>
                 <div>
-                    <dt>Correo electrónico</dt>
+                    <dt>Email address</dt>
                     <dd>
-                        {{ target_user.email|default:"Sin correo" }}
+                        {{ target_user.email|default:"No email address" }}
                     </dd>
                 </div>
                 <div>
-                    <dt>Rol</dt>
+                    <dt>Role</dt>
                     <dd>
                         {% include "users/includes/role.html" with account=target_user %}
                     </dd>
                 </div>
                 <div>
-                    <dt>Fecha de alta</dt>
+                    <dt>Date joined</dt>
                     <dd>
                         <time datetime="{{ target_user.date_joined|date:'c' }}"
-                              data-date="long">{{ target_user.date_joined|date:"j \d\e F \d\e Y" }}</time>
+                              data-date="long">{{ target_user.date_joined|date:"F j, Y" }}</time>
                     </dd>
                 </div>
                 <div>
-                    <dt>Último acceso</dt>
+                    <dt>Last sign-in</dt>
                     <dd>
                         {% if target_user.last_login %}
                             <time datetime="{{ target_user.last_login|date:'c' }}"
-                                  data-date="withTime">{{ target_user.last_login|date:"j M Y, H:i T" }}</time>
+                                  data-date="withTime">{{ target_user.last_login|date:"M j, Y, g:i A T" }}</time>
                         {% else %}
-                            Sin accesos
+                            Never signed in
                         {% endif %}
                     </dd>
                 </div>
@@ -66,12 +66,12 @@
                 <a class="button plain danger" href="{% url 'users:user_delete' target_user.pk %}{{ view.directory_query }}">
                     {% include "components/icon.html" with name="trash2" %}
 
-                    Eliminar
+                    Delete
                 </a>
                 <a class="button primary" href="{% url 'users:user_update' target_user.pk %}{{ view.directory_query }}">
                     {% include "components/icon.html" with name="pencil" %}
 
-                    Editar usuario
+                    Edit user
                 </a>
             </div>
         </section>

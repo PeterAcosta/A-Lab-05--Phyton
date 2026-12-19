@@ -1,11 +1,11 @@
-<nav class="pagination" aria-label="Páginas del directorio">
+<nav class="pagination" aria-label="Directory pagination">
     <span>
-        Mostrando {{ page_obj.start_index }}{% if page_obj.start_index != page_obj.end_index %}–{{ page_obj.end_index }}{% endif %}
-        de {{ paginator.count }} usuario{{ paginator.count|pluralize:"s" }}
+        Showing {{ page_obj.start_index }}{% if page_obj.start_index != page_obj.end_index %}–{{ page_obj.end_index }}{% endif %}
+        of {{ paginator.count }} user{{ paginator.count|pluralize:"s" }}
     </span>
     <div>
         {% if page_obj.has_previous %}
-            <a class="page" href="{% querystring page=page_obj.previous_page_number %}" aria-label="Página anterior">
+            <a class="page" href="{% querystring page=page_obj.previous_page_number %}" aria-label="Previous page">
                 {% include "components/icon.html" with name="chevron-left" %}
             </a>
         {% else %}
@@ -15,7 +15,7 @@
         {% endif %}
         <span class="page" aria-current="page">{{ page_obj.number }}</span>
         {% if page_obj.has_next %}
-            <a class="page" href="{% querystring page=page_obj.next_page_number %}" aria-label="Página siguiente">
+            <a class="page" href="{% querystring page=page_obj.next_page_number %}" aria-label="Next page">
                 {% include "components/icon.html" with name="chevron-right" %}
             </a>
         {% else %}

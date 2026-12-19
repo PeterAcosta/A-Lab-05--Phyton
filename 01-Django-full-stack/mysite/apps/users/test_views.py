@@ -9,7 +9,7 @@ from urllib.parse import parse_qsl, urlsplit
 from django.contrib import messages
 from django.test import Client, TestCase
 from django.urls import reverse
-from django.utils import timezone, translation
+from django.utils import timezone
 from django.utils.html import escape
 
 from .models import User
@@ -115,6 +115,20 @@ class UserViewTests(TestCase):
         self.assertTrue(feedback)
         self.assertContains(response, escape(str(feedback[0])))
 
+    def test_user_pages_have_english_titles_and_language(self):
+        pages = (
+            (self.directory, 'Users'),
+            (self.create, 'New user'),
+            (self.detail, 'Profile'),
+            (self.update, 'Edit user'),
+            (self.delete, 'Delete user'),
+        )
+        for url, title in pages:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'lang="en-US"')
+                self.assertRegex(response.text, rf'<title>[^<]*{title}[^<]*</title>')
+
     def test_create_user(self):
         password = token_urlsafe(24)
         data = {'username': 'new-user', 'email': 'new@example.org', 'password1': password, 'password2': password}
@@ -146,8 +160,7 @@ class UserViewTests(TestCase):
     def test_invalid_submission_displays_errors_without_creating_user(self):
         response = self.client.post(self.create, {'username': 'new-user'})
         form = response.context['form']
-        with translation.override('es'):
-            self.assertContains(response, escape(form.errors['password1'][0]))
+        self.assertContains(response, escape(form.errors['password1'][0]))
         self.assertFalse(User.objects.filter(username='new-user').exists())
 
     def test_detail_and_edit_refer_to_the_selected_account(self):

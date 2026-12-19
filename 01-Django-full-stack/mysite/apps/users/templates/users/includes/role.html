@@ -2,14 +2,14 @@
     {% if account.is_superuser %}
         {% include "components/icon.html" with name="shield-check" %}
 
-        Administrador
+        Administrator
     {% elif account.is_staff %}
         {% include "components/icon.html" with name="briefcase-business" %}
 
-        Personal
+        Staff
     {% else %}
         {% include "components/icon.html" with name="user-round" %}
 
-        Miembro
+        Member
     {% endif %}
 </span>
