@@ -1,10 +1,11 @@
 {% url 'users:user_list' as directory %}
+{% url 'faker:generate' as generator %}
 {% with current=request.resolver_match.url_name %}
     <nav aria-label="Users">
         <p class="nav-label">Main</p>
         <a class="nav-link"
            href="{{ directory }}"
-           {% if current != 'user_create' and not status and not role %}aria-current="page"{% endif %}>
+           {% if request.resolver_match.namespace == 'users' and current != 'user_create' and not status and not role %}aria-current="page"{% endif %}>
             {% include "components/icon.html" with name="users" %}
 
             Users
@@ -14,6 +15,13 @@
 
             New user
         </a>
+        {% if generator %}
+            <a class="nav-link" href="{{ generator }}" {% if request.resolver_match.namespace == 'faker' %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="wand-sparkles" %}
+
+                Faker
+            </a>
+        {% endif %}
         <p class="nav-label">Quick views</p>
         <a class="nav-link" href="{{ directory }}?status=active" {% if status == 'active' and not role %}aria-current="page"{% endif %}>
             {% include "components/icon.html" with name="user-round-check" %}

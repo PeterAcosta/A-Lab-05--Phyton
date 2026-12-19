@@ -27,10 +27,10 @@
         {% include "components/icon.html" with name="arrow-up-down" %}
 
         <select name="sort" aria-label="Sort by">
-            <option value="username" {% if sort == "username" %}selected{% endif %}>Username (A–Z)</option>
-            <option value="name" {% if sort == "name" %}selected{% endif %}>Name (A–Z)</option>
             <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest first</option>
             <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest first</option>
+            <option value="username" {% if sort == "username" %}selected{% endif %}>Username (A–Z)</option>
+            <option value="name" {% if sort == "name" %}selected{% endif %}>Name (A–Z)</option>
         </select>
         {% include "components/icon.html" with name="chevron-down" %}
     </label>

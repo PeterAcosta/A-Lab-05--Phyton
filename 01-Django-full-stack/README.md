@@ -67,3 +67,14 @@ uv run python mysite/manage.py makemigrations --check --dry-run
 uv run python mysite/manage.py migrate --check
 uv run djlint mysite/templates mysite/apps/users/templates --lint
 ```
+
+## Test user generator
+
+The development-only [Faker app](mysite/apps/faker/README.md) is available
+at `/faker/`. Select a locale and 1–10 accounts per batch. Previewing the
+examples does not save anything. To generate users, sign in through Django
+Admin with an account that can add users. Use only a development database.
+
+```bash
+uv run python mysite/manage.py test apps.faker
+```

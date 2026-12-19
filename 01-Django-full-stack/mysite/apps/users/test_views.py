@@ -71,10 +71,12 @@ class UserDirectoryTests(TestCase):
 
     def test_ordering_and_invalid_parameters(self):
         cases = [
+            ({}, [self.staff, self.admin, self.member]),
+            ({'sort': 'username'}, [self.member, self.staff, self.admin]),
             ({'sort': 'name'}, [self.admin, self.member, self.staff]),
             ({'sort': 'newest'}, [self.staff, self.admin, self.member]),
             ({'sort': 'oldest'}, [self.member, self.admin, self.staff]),
-            ({'sort': 'unknown', 'role': 'unknown', 'status': 'unknown'}, [self.member, self.staff, self.admin]),
+            ({'sort': 'unknown', 'role': 'unknown', 'status': 'unknown'}, [self.staff, self.admin, self.member]),
         ]
         for params, expected in cases:
             with self.subTest(params=params):

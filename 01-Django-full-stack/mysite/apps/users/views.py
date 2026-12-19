@@ -61,7 +61,7 @@ class UserListView(DirectoryNavigationMixin, ListView):
             'q': params.get('q', '').strip(),
             'status': status if status in self.statuses else '',
             'role': role if role in self.roles else '',
-            'sort': sort if sort in self.sort_options else 'username',
+            'sort': sort if sort in self.sort_options else 'newest',
         }
 
     def get_queryset(self):

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">
+    <path fill="white" d="M0 0h30v20H0z"/>
+    <path stroke="#b22234" stroke-width="1.55" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30"/>
+    <path fill="#3c3b6e" d="M0 0h14v10.77H0z"/>
+    <path stroke="white" stroke-width="1" stroke-dasharray="1 1.75" d="M1 1.5h12M2 3.5h11M1 5.5h12M2 7.5h11M1 9.5h12"/>
+</svg>

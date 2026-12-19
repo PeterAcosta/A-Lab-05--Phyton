@@ -13,6 +13,7 @@ dependencies = [
 dev = [
     "autopep8>=2.3.2",
     "djlint>=1.54.8",
+    "faker>=40.83.0",
     "pylint>=4.2.0",
     "pylint-django>=2.8.0",
 ]

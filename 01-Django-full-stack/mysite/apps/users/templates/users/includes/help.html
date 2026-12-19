@@ -6,8 +6,14 @@
         </button>
     </form>
     <div class="panel-body">
-        <p>Enter a name, username or email address and press Enter. Filter by status or role to narrow your search.</p>
-        <p>Select a name to view the profile. From there, you can edit the user’s details or delete the account after confirmation.</p>
+        {% if request.resolver_match.namespace == "faker" %}
+            <p>Choose a batch size and a region. Sample profiles show the naming style for that region.</p>
+            <p>Sign in with permission to add users, then select Generate. Each batch adds new accounts to the directory.</p>
+            <p>Join dates and last sign-ins are simulated. No emails are sent.</p>
+        {% else %}
+            <p>Enter a name, username or email address and press Enter. Filter by status or role to narrow your search.</p>
+            <p>Select a name to view the profile. From there, you can edit the user’s details or delete the account after confirmation.</p>
+        {% endif %}
         <dl class="shortcuts">
             {% if request.resolver_match.url_name == "user_list" %}
                 <div>
