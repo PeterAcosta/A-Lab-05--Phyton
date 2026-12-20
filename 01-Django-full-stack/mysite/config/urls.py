@@ -17,10 +17,12 @@ Including another URLconf
 from django.apps import apps
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import RedirectView
+
+from apps.users.views import HomeView
 
 urlpatterns = [
-    path('', RedirectView.as_view(pattern_name='users:user_list'), name='home'),
+    path('', HomeView.as_view(), name='home'),
+    path('accounts/', include('apps.accounts.urls')),
     path('admin/', admin.site.urls),
     path('users/', include('apps.users.urls')),
 ]

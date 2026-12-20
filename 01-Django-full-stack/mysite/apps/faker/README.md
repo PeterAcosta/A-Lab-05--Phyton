@@ -10,7 +10,7 @@ are generated separately and listed after the redirect.
 Run `uv sync` from `01-Django-full-stack`, then
 `uv run python mysite/manage.py runserver`. Open `/faker/` or select **Faker**
 in the sidebar. The preview is public in development. To save accounts, sign
-in with an existing staff account that has the **Can add user** permission,
+in with an existing account that has the **Can add user** permission,
 or a superuser. After sign-in, confirm the batch with **Generate**.
 
 The generator writes to the active development database. Refreshing the

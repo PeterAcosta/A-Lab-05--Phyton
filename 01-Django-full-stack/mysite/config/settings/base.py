@@ -42,12 +42,14 @@ INSTALLED_APPS = [
 
     # Local applications (explicit configuration)
     'apps.users.apps.UsersConfig',
-    # 'apps.users',
-
+    'apps.accounts.apps.AccountsConfig',
 ]
 
 # CUSTOM USER MODEL
 AUTH_USER_MODEL = 'users.User'
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'users:user_list'
+LOGOUT_REDIRECT_URL = 'home'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

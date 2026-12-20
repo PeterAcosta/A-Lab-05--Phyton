@@ -7,6 +7,7 @@ from secrets import token_urlsafe
 from urllib.parse import parse_qsl, urlsplit
 
 from django.contrib import messages
+from django.contrib.auth.models import Permission
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -36,8 +37,22 @@ class UserDirectoryTests(TestCase):
         self.client.force_login(self.admin)
         self.url = reverse('users:user_list')
 
-    def test_home_redirects_to_directory(self):
-        self.assertRedirects(self.client.get('/'), self.url)
+    def test_home_links_to_the_directory_and_account_creation(self):
+        self.assertEqual(reverse('home'), '/')
+        response = self.client.get('/')
+        self.assertTemplateUsed(response, 'home.html')
+        self.assertContains(response, 'Django')
+        self.assertContains(response, f'href="{self.url}"')
+        self.assertContains(response, f'href="{reverse("users:user_create")}"')
+
+    def test_public_home_shows_role_totals_without_account_details(self):
+        User.objects.create_user(username='another-member')
+        with self.assertNumQueries(1):
+            response = Client().get(reverse('home'))
+        for role, count in {'admin': 1, 'staff': 1, 'member': 2}.items():
+            self.assertContains(response, f'href="{self.url}?role={role}"')
+            self.assertEqual(response.context[f'{role}_count'], count)
+        self.assertNotContains(response, self.member.email)
 
     def test_search_by_username_name_and_email(self):
         for term in ('alex', 'BRUNO', 'Luna', 'Bruno Luna', 'contact@'):
@@ -71,28 +86,37 @@ class UserDirectoryTests(TestCase):
 
     def test_ordering_and_invalid_parameters(self):
         cases = [
-            ({}, [self.staff, self.admin, self.member]),
+            ({}, [self.admin, self.staff, self.member]),
+            ({'sort': 'id_asc'}, [self.admin, self.staff, self.member]),
+            ({'sort': 'id_desc'}, [self.member, self.staff, self.admin]),
             ({'sort': 'username'}, [self.member, self.staff, self.admin]),
             ({'sort': 'name'}, [self.admin, self.member, self.staff]),
             ({'sort': 'newest'}, [self.staff, self.admin, self.member]),
             ({'sort': 'oldest'}, [self.member, self.admin, self.staff]),
-            ({'sort': 'unknown', 'role': 'unknown', 'status': 'unknown'}, [self.staff, self.admin, self.member]),
+            ({'sort': 'unknown', 'role': 'unknown', 'status': 'unknown'}, [self.admin, self.staff, self.member]),
         ]
         for params, expected in cases:
             with self.subTest(params=params):
                 response = self.client.get(self.url, params)
                 self.assertEqual(list(response.context['users']), expected)
 
+    def test_user_id_sort_selection(self):
+        for params, direction in [({}, 'asc'), ({'sort': 'unknown'}, 'asc'), ({'sort': 'id_desc'}, 'desc')]:
+            with self.subTest(params=params):
+                response = self.client.get(self.url, params)
+                option = f'<option value="id_{direction}" selected>User ID ({direction})</option>'
+                self.assertContains(response, option, html=True)
+
     def test_pagination_keeps_search_filters_and_sort(self):
-        User.objects.bulk_create([User(username=f'person{i:02}', first_name='A & B') for i in range(11)])
-        params = {'q': 'A & B', 'status': 'active', 'role': 'member', 'sort': 'oldest'}
+        people = User.objects.bulk_create([User(username=f'person{i:02}', first_name='A & B') for i in range(11)])
+        params = {'q': 'A & B', 'status': 'active', 'role': 'member', 'sort': 'id_desc'}
         response = self.client.get(self.url, params)
-        self.assertEqual(len(response.context['users']), 10)
+        self.assertEqual(list(response.context['users']), list(reversed(people[1:])))
         links = re.findall(r'''href=["']([^"']+)["']''', response.content.decode())
         queries = [dict(parse_qsl(urlsplit(unescape(url)).query)) for url in links]
         self.assertIn({**params, 'page': '2'}, queries)
         second_page = self.client.get(self.url, {**params, 'page': 2})
-        self.assertEqual(len(second_page.context['users']), 1)
+        self.assertEqual(list(second_page.context['users']), [people[0]])
 
 
 class UserViewTests(TestCase):
@@ -116,6 +140,31 @@ class UserViewTests(TestCase):
         feedback = [msg for msg in response.context['messages'] if msg.level == messages.SUCCESS]
         self.assertTrue(feedback)
         self.assertContains(response, escape(str(feedback[0])))
+
+    def test_member_can_read_but_cannot_modify_users(self):
+        self.client.force_login(self.member)
+        for url in (self.directory, self.detail):
+            response = self.client.get(url)
+            self.assertContains(response, self.member.email)
+            for action in (self.create, self.update, self.delete):
+                self.assertNotContains(response, f'href="{action}"')
+        for url in (self.create, self.update, self.delete):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
+                self.assertEqual(self.client.post(url).status_code, 403)
+
+    def test_each_user_permission_unlocks_only_its_own_action(self):
+        self.client.force_login(self.member)
+        actions = {'add': self.create, 'change': self.update, 'delete': self.delete}
+        for action, url in actions.items():
+            with self.subTest(action=action):
+                permission = Permission.objects.get_by_natural_key(f'{action}_user', 'users', 'user')
+                self.member.user_permissions.set([permission])
+                self.assertEqual(self.client.get(url).status_code, 200)
+                for page in (self.directory, self.detail):
+                    response = self.client.get(page)
+                    for link in actions.values():
+                        self.assertEqual(f'href="{link}"' in response.text, link == url)
 
     def test_user_pages_have_english_titles_and_language(self):
         pages = (

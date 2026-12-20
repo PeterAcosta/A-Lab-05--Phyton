@@ -10,11 +10,13 @@
 
             Users
         </a>
-        <a class="nav-link" href="{% url 'users:user_create' %}" {% if current == 'user_create' %}aria-current="page"{% endif %}>
-            {% include "components/icon.html" with name="user-plus" %}
+        {% if perms.users.add_user %}
+            <a class="nav-link" href="{% url 'users:user_create' %}" {% if current == 'user_create' %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="user-plus" %}
 
-            New user
-        </a>
+                New user
+            </a>
+        {% endif %}
         {% if generator %}
             <a class="nav-link" href="{{ generator }}" {% if request.resolver_match.namespace == 'faker' %}aria-current="page"{% endif %}>
                 {% include "components/icon.html" with name="wand-sparkles" %}
@@ -37,6 +39,11 @@
             {% include "components/icon.html" with name="shield-check" %}
 
             Administrators
+        </a>
+        <a class="nav-link" href="{{ directory }}?role=staff" {% if role == 'staff' and not status %}aria-current="page"{% endif %}>
+            {% include "components/icon.html" with name="briefcase-business" %}
+
+            Staff
         </a>
     </nav>
 {% endwith %}

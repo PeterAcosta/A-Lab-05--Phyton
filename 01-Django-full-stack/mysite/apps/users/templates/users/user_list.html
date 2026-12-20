@@ -12,13 +12,15 @@
     <header class="page-heading">
         <div>
             <h1>Users</h1>
-            <p>Manage user accounts in your workspace.</p>
+            <p>Browse user accounts in your workspace.</p>
         </div>
-        <a class="button primary" href="{% url 'users:user_create' %}">
-            {% include "components/icon.html" with name="plus" %}
+        {% if perms.users.add_user %}
+            <a class="button primary" href="{% url 'users:user_create' %}">
+                {% include "components/icon.html" with name="plus" %}
 
-            New user
-        </a>
+                New user
+            </a>
+        {% endif %}
     </header>
     <section class="metrics" aria-label="Account overview">
         {% include "users/includes/metric.html" with label="Total users" count=total_count art="total" %}
@@ -58,8 +60,10 @@
                     <a class="button" href="{% url 'users:user_list' %}">View all users</a>
                 {% else %}
                     <h3>Your directory is empty</h3>
-                    <p>Create your first account to get started.</p>
-                    <a class="button primary" href="{% url 'users:user_create' %}">Create first user</a>
+                    {% if perms.users.add_user %}
+                        <p>Create your first account to get started.</p>
+                        <a class="button primary" href="{% url 'users:user_create' %}">Create first user</a>
+                    {% endif %}
                 {% endif %}
             </div>
         {% endif %}

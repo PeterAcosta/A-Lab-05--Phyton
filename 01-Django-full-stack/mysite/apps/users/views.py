@@ -5,15 +5,35 @@ from datetime import timedelta
 from functools import cached_property
 from urllib.parse import urlencode
 
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Q, Value
 from django.db.models.functions import Coalesce, Concat, Lower, NullIf, Trim
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
 from .forms import CustomUserChangeForm, CustomUserCreationForm
 from .models import User
+
+ROLE_FILTERS = {
+    'admin': Q(is_superuser=True),
+    'staff': Q(is_staff=True, is_superuser=False),
+    'member': Q(is_staff=False, is_superuser=False),
+}
+
+
+class HomeView(TemplateView):
+    """Show the public landing page with counts for each directory role."""
+
+    template_name = 'home.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        counts = User.objects.aggregate(
+            **{f'{role}_count': Count('pk', filter=condition) for role, condition in ROLE_FILTERS.items()}
+        )
+        return {**context, **counts}
 
 
 class DirectoryNavigationMixin:
@@ -29,7 +49,7 @@ class DirectoryNavigationMixin:
         return f'?{urlencode(params)}' if params else ''
 
 
-class UserListView(DirectoryNavigationMixin, ListView):
+class UserListView(LoginRequiredMixin, DirectoryNavigationMixin, ListView):
     """Display the filtered directory alongside counts for all accounts."""
 
     model = User
@@ -38,12 +58,10 @@ class UserListView(DirectoryNavigationMixin, ListView):
     paginate_by = 10
 
     statuses = {'active': True, 'inactive': False}
-    roles = {
-        'admin': Q(is_superuser=True),
-        'staff': Q(is_staff=True, is_superuser=False),
-        'member': Q(is_staff=False, is_superuser=False),
-    }
+    roles = ROLE_FILTERS
     sort_options = {
+        'id_asc': ('pk',),
+        'id_desc': ('-pk',),
         'username': (Lower('username'), 'pk'),
         'name': (Lower(Coalesce(NullIf('full_name', Value('')), 'username')), 'username'),
         'newest': ('-date_joined', '-pk'),
@@ -61,7 +79,7 @@ class UserListView(DirectoryNavigationMixin, ListView):
             'q': params.get('q', '').strip(),
             'status': status if status in self.statuses else '',
             'role': role if role in self.roles else '',
-            'sort': sort if sort in self.sort_options else 'newest',
+            'sort': sort if sort in self.sort_options else 'id_asc',
         }
 
     def get_queryset(self):
@@ -98,15 +116,16 @@ class UserListView(DirectoryNavigationMixin, ListView):
         return {**context, **self.filters, **counts}
 
 
-class UserDetailView(DirectoryNavigationMixin, DetailView):
+class UserDetailView(LoginRequiredMixin, DirectoryNavigationMixin, DetailView):
     """Display the details of a user."""
     model = User
     template_name = 'users/user_detail.html'
     context_object_name = 'target_user'
 
 
-class UserCreateView(SuccessMessageMixin, CreateView):
+class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):
     """Create a new user."""
+    permission_required = 'users.add_user'
     model = User
     form_class = CustomUserCreationForm
     template_name = 'users/user_form.html'
@@ -114,8 +133,9 @@ class UserCreateView(SuccessMessageMixin, CreateView):
     success_message = 'User %(username)s created.'
 
 
-class UserUpdateView(DirectoryNavigationMixin, SuccessMessageMixin, UpdateView):
+class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, DirectoryNavigationMixin, SuccessMessageMixin, UpdateView):
     """Update an existing user."""
+    permission_required = 'users.change_user'
     model = User
     form_class = CustomUserChangeForm
     template_name = 'users/user_form.html'
@@ -127,8 +147,9 @@ class UserUpdateView(DirectoryNavigationMixin, SuccessMessageMixin, UpdateView):
         return reverse('users:user_detail', args=[self.object.pk]) + self.directory_query
 
 
-class UserDeleteView(DirectoryNavigationMixin, SuccessMessageMixin, DeleteView):
+class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DirectoryNavigationMixin, SuccessMessageMixin, DeleteView):
     """Delete an existing user."""
+    permission_required = 'users.delete_user'
     model = User
     template_name = 'users/user_confirm_delete.html'
     context_object_name = 'target_user'

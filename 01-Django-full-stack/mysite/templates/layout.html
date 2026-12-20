@@ -1,0 +1,26 @@
+{% load static %}
+
+{% with brand_name="A-Lab-05" %}
+    <!DOCTYPE html>
+    <html lang="en-US" data-brand="{{ brand_name }}">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="description" content="Manage users in the {{ brand_name }} directory.">
+            <title>{% block title %}Dashboard{% endblock %}
+
+            · {{ brand_name }}</title>
+            <link rel="icon" href="{% static 'images/brand.svg' %}" type="image/svg+xml">
+            <link rel="stylesheet" href="{% static 'css/app.css' %}">
+            {% block styles %}{% endblock %}
+
+            <script src="{% static 'js/theme.js' %}" defer></script>
+        </head>
+        <body>
+            <a class="skip-link" href="#main">Skip to content</a>
+            {% block body %}{% endblock %}
+
+            {% block scripts %}{% endblock %}
+        </body>
+    </html>
+{% endwith %}

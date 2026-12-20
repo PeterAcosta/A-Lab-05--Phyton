@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+
+{% load static %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">
+{% endblock %}
+
+{% block body %}
+    <div class="account-page">
+        <header class="account-tools">
+            <a href="{% url 'home' %}">
+                {% include "components/icon.html" with name="arrow-left" %}
+
+                Back to home
+            </a>
+            {% include "components/theme_switch.html" %}
+        </header>
+        <main class="account-card" id="main">
+            <div class="account-brand">
+                <a class="brand" href="{% url 'home' %}">
+                    <img src="{% static 'images/brand.svg' %}" width="38" height="38" alt="">
+                    {{ brand_name }}
+                </a>
+                <img class="account-art" src="{% static 'accounts/lock.svg' %}" width="360" height="310" alt="">
+            </div>
+            <div class="account-body">
+                {% block account_content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+{% endblock %}

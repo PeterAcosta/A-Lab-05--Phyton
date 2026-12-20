@@ -27,6 +27,8 @@
         {% include "components/icon.html" with name="arrow-up-down" %}
 
         <select name="sort" aria-label="Sort by">
+            <option value="id_asc" {% if sort == "id_asc" %}selected{% endif %}>User ID (asc)</option>
+            <option value="id_desc" {% if sort == "id_desc" %}selected{% endif %}>User ID (desc)</option>
             <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest first</option>
             <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest first</option>
             <option value="username" {% if sort == "username" %}selected{% endif %}>Username (A–Z)</option>

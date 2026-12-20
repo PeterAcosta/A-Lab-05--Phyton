@@ -5,8 +5,10 @@
 
             <span class="identity-text">
                 <strong>{{ account.get_full_name|default:account.username }}</strong>
-                <span class="username">@{{ account.username }}</span>
-                {% if account.email %}<span class="compact-email" title="{{ account.email }}">{{ account.email }}</span>{% endif %}
+                <span>
+                    #{{ account.pk }} · <span class="username">@{{ account.username }}</span>
+                    {% if account.email %}<span class="compact-email" title="{{ account.email }}">{{ account.email }}</span>{% endif %}
+                </span>
             </span>
         </a>
     </th>
@@ -31,18 +33,22 @@
                aria-label="View profile for {{ account.username }}">
                 {% include "components/icon.html" with name="eye" %}
             </a>
-            <a class="icon-button"
-               href="{% url 'users:user_update' account.pk %}{{ view.directory_query }}"
-               title="Edit"
-               aria-label="Edit {{ account.username }}">
-                {% include "components/icon.html" with name="pencil" %}
-            </a>
-            <a class="icon-button danger"
-               href="{% url 'users:user_delete' account.pk %}{{ view.directory_query }}"
-               title="Delete"
-               aria-label="Delete {{ account.username }}">
-                {% include "components/icon.html" with name="trash2" %}
-            </a>
+            {% if perms.users.change_user %}
+                <a class="icon-button"
+                   href="{% url 'users:user_update' account.pk %}{{ view.directory_query }}"
+                   title="Edit"
+                   aria-label="Edit {{ account.username }}">
+                    {% include "components/icon.html" with name="pencil" %}
+                </a>
+            {% endif %}
+            {% if perms.users.delete_user %}
+                <a class="icon-button danger"
+                   href="{% url 'users:user_delete' account.pk %}{{ view.directory_query }}"
+                   title="Delete"
+                   aria-label="Delete {{ account.username }}">
+                    {% include "components/icon.html" with name="trash2" %}
+                </a>
+            {% endif %}
         </div>
     </td>
 </tr>

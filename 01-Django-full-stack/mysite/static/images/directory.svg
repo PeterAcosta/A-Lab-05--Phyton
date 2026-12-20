@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 470" fill="none">
+    <title>People in the A-Lab-05 directory</title>
+    <defs>
+        <linearGradient id="paper" x2=".52" y2="1">
+            <stop stop-color="#fff"/>
+            <stop offset=".63" stop-color="#fbfefe"/>
+            <stop offset="1" stop-color="#e8f3f7"/>
+        </linearGradient>
+        <linearGradient id="back" x2="1" y2=".85">
+            <stop stop-color="#7bb7c8"/>
+            <stop offset=".45" stop-color="#457b9d"/>
+            <stop offset="1" stop-color="#203f68"/>
+        </linearGradient>
+        <linearGradient id="coral" x2=".6" y2="1">
+            <stop stop-color="#ff9583"/>
+            <stop offset=".5" stop-color="#fa5861"/>
+            <stop offset="1" stop-color="#e63946"/>
+        </linearGradient>
+        <linearGradient id="sea" x2=".68" y2="1">
+            <stop stop-color="#d9f4ed"/>
+            <stop offset="1" stop-color="#7dc4cf"/>
+        </linearGradient>
+        <linearGradient id="shield" x2=".75" y2="1">
+            <stop stop-color="#578fb1"/>
+            <stop offset=".46" stop-color="#2d5a81"/>
+            <stop offset="1" stop-color="#162d52"/>
+        </linearGradient>
+        <linearGradient id="hair" x2=".8" y2="1">
+            <stop stop-color="#2e4c6c"/>
+            <stop offset="1" stop-color="#102342"/>
+        </linearGradient>
+        <filter id="float" x="-50%" y="-50%" width="200%" height="220%">
+            <feDropShadow dx="1" dy="14" stdDeviation="13" flood-color="#163a5d" flood-opacity=".2"/>
+            <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#163a5d" flood-opacity=".1"/>
+        </filter>
+        <clipPath id="portrait"><circle r="60"/></clipPath>
+        <g id="spark">
+            <path d="M0-13C2-3 3-2 13 0 3 2 2 3 0 13-2 3-3 2-13 0-3-2-2-3 0-13Z"/>
+        </g>
+        <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r="1.7" fill="#457b9d" opacity=".45"/>
+        </pattern>
+    </defs>
+
+    <!-- Orbit behind the profile cards -->
+    <g stroke="#639db4">
+        <ellipse cx="300" cy="237" rx="273" ry="145" transform="rotate(-23 300 237)" opacity=".58"/>
+        <ellipse cx="300" cy="232" rx="246" ry="162" transform="rotate(25 300 232)" stroke-dasharray="5 7" opacity=".7"/>
+    </g>
+    <path d="M135 34h88v54h-88zM486 323h86v68h-86z" fill="url(#dots)"/>
+    <circle cx="54" cy="263" r="6" fill="#6ab0bf"/>
+    <circle cx="360" cy="67" r="5" fill="#e63946"/>
+    <circle cx="539" cy="234" r="7" fill="#457b9d"/>
+    <circle cx="306" cy="405" r="6" fill="#73b6c6"/>
+    <use href="#spark" x="237" y="70" fill="#457b9d"/>
+    <use href="#spark" x="561" y="172" fill="#e63946"/>
+    <use href="#spark" x="44" y="181" fill="#81c0cc"/>
+    <use href="#spark" x="227" y="417" fill="#e63946"/>
+
+    <!-- Back of the card stack -->
+    <g transform="rotate(9 309 218)" filter="url(#float)">
+        <rect x="143" y="106" width="337" height="214" rx="28" fill="#1d3557"/>
+        <rect x="143" y="101" width="337" height="214" rx="28" fill="url(#back)" stroke="#9ed2e1" stroke-width="2"/>
+        <path d="M169 125h82" stroke="#d9f4ed" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+    </g>
+    <g transform="rotate(-7 291 245)">
+        <g filter="url(#float)">
+            <rect x="121" y="144" width="347" height="216" rx="28" fill="#b6d5e2"/>
+            <rect x="121" y="138" width="347" height="216" rx="28" fill="url(#paper)" stroke="#fff" stroke-width="3"/>
+        </g>
+        <path d="M299 198h112" stroke="#234667" stroke-width="15" stroke-linecap="round"/>
+        <path d="M296 229h127M296 252h84" stroke="#abcada" stroke-width="10" stroke-linecap="round"/>
+        <path d="M152 300h268" stroke="#d8e8ed" stroke-width="2"/>
+        <circle cx="157" cy="325" r="5" fill="#e63946"/>
+        <circle cx="176" cy="325" r="5" fill="#457b9d"/>
+        <circle cx="195" cy="325" r="5" fill="#8fcccf"/>
+        <path d="M303 325h72" stroke="#c3dbe6" stroke-width="8" stroke-linecap="round"/>
+
+        <!-- Main portrait -->
+        <g transform="translate(212 222) scale(1.05)" clip-path="url(#portrait)">
+            <circle r="60" fill="url(#sea)"/>
+            <g transform="rotate(10)">
+                <path d="M-24-12C-28-50 28-45 27-9l-3 28-46 3Z" fill="url(#hair)"/>
+                <circle cx="-11" cy="-38" r="16" fill="url(#hair)"/>
+                <path d="M-43 66q2-38 33-42h18q32 4 35 42" fill="url(#coral)"/>
+                <path d="M-11 10v15l12 10 10-10V9" fill="#f9b28f"/>
+                <path d="M-11 13q8 13 22 4V9Z" fill="#df826b"/>
+                <path d="M-18-4c-11-8-11 11 1 11 6 20 30 20 35 0 11 0 11-18 1-11l-2-17-32 2Z" fill="#ffbf98"/>
+                <path d="M-21 0q-12-24 9-33 28-12 35 16L20-2Q12-6 8-23C4-15-4-11-17-9Z" fill="url(#hair)"/>
+                <g stroke="#293550" stroke-linecap="round">
+                    <path d="M-12-6q3-2 6-1M6-7q3-2 6 0" stroke-width="1.7"/>
+                    <path d="M-8-1v2M9-2v2" stroke-width="2.6"/>
+                    <path d="M-3 10q5 4 9-1" stroke-width="1.6"/>
+                </g>
+                <path d="M1 0 0 5h3" stroke="#d67d5c" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M-21 6a4 5 0 1 0 3 1M21 6a4 5 0 1 1-3 1" stroke="#ffdc8a" stroke-width="2"/>
+                <path d="m-11 22-6 4 8 16 10-7 9 7 7-16-6-4L1 34Z" fill="#fff2e0"/>
+                <path d="M1 35v28" stroke="#b92030" opacity=".55"/>
+                <circle cx="5" cy="46" r="1.5" fill="#fff"/>
+            </g>
+        </g>
+    </g>
+
+    <!-- A second user, above the cards -->
+    <g transform="translate(475 91)" filter="url(#float)">
+        <circle r="58" fill="#fff"/>
+        <g transform="scale(.875)" clip-path="url(#portrait)">
+            <circle r="60" fill="#ffdbca"/>
+            <path d="M-49 68q6-42 43-44h14q35 5 40 44" fill="url(#back)"/>
+            <path d="M-12 11v16q11 15 22 0V10" fill="#ac614b"/>
+            <path d="M-21-4c-12-7-12 12 1 12q6 18 21 16T21 7c11 0 11-18 0-11l-3-25-39 4Z" fill="#c97e58"/>
+            <g fill="#192e4a">
+                <circle cx="-19" cy="-17" r="11"/>
+                <circle cx="-10" cy="-29" r="12"/>
+                <circle cx="4" cy="-31" r="13"/>
+                <circle cx="17" cy="-24" r="11"/>
+                <circle cx="21" cy="-14" r="8"/>
+                <path d="M-20 3q20 23 40 0Q19 25 0 25T-20 3"/>
+            </g>
+            <g stroke="#172d47" stroke-width="2.3">
+                <circle cx="-10" cy="-3" r="8.5"/>
+                <circle cx="10" cy="-3" r="8.5"/>
+                <path d="M-2-4h4M-19-5l-5-1M19-5l5-1"/>
+                <path d="M-9-4v2M9-4v2" stroke-linecap="round"/>
+            </g>
+            <path d="M-4 13q4 4 9 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M-17 27q14 20 32 0" stroke="#8ac6d3" stroke-width="5"/>
+        </g>
+    </g>
+
+    <!-- A third user, below the cards -->
+    <g transform="translate(113 353)" filter="url(#float)">
+        <circle r="52" fill="#fff"/>
+        <g transform="scale(.78)" clip-path="url(#portrait)">
+            <circle r="60" fill="#bbd9ed"/>
+            <path d="M-47 66q4-34 37-41h20q28 4 35 41" fill="#1d3557"/>
+            <path d="M-10 11v16l10 11 11-11V10" fill="#ec9369"/>
+            <path d="M-19-4q-13-8-9 5 2 7 9 6 5 18 21 15 13-2 17-16c10 2 12-16 2-11l-2-21-40 2Z" fill="#ffba85"/>
+            <path d="M-21-2q-13-18 0-29 10-9 27-8 10 1 17-6 4 8-1 12 10 4 4 21l-6 12-4-18q-15 6-28 1-7 0-9 15" fill="url(#hair)"/>
+            <path d="M-10-2v2M9-3v2" stroke="#192e4a" stroke-width="3" stroke-linecap="round"/>
+            <path d="M-4 9q5 6 11-1" stroke="#a04a36" stroke-width="2" stroke-linecap="round"/>
+            <path d="M-10 24-19 27l19 31 18-31-7-3-11 10Z" fill="#e8faf5"/>
+        </g>
+    </g>
+
+    <!-- Account actions -->
+    <g transform="translate(106 121) rotate(-9)" filter="url(#float)">
+        <circle cy="4" r="40" fill="#bd2437"/>
+        <circle r="40" fill="url(#coral)" stroke="#ffac9e" stroke-width="1.6"/>
+        <path d="M0-17v34M-17 0h34" stroke="white" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(447 320) rotate(10)" filter="url(#float)">
+        <path d="M0-57q22 15 50 18v42q0 37-50 61-50-24-50-61v-42q28-3 50-18Z" fill="#142b46" stroke="#142b46" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M0-62q22 15 50 18v42q0 37-50 61-50-24-50-61v-42q28-3 50-18Z" fill="url(#shield)" stroke="#8ec8d5" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M0-53q22 13 42 16v36Q42 28 0 50Z" fill="#8ad6dc" opacity=".16"/>
+        <path d="m-20-4 14 14 27-29" stroke="#effffa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+</svg>

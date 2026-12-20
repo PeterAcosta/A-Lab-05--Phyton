@@ -1,0 +1,99 @@
+body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    padding: 28px var(--gutter);
+    background:
+        radial-gradient(ellipse at 22% 23%, color-mix(in srgb, var(--aqua) 30%, transparent), transparent 53%),
+        linear-gradient(130deg, var(--panel), var(--canvas));
+}
+.account-page {
+    width: min(100%, 900px);
+    margin: 0 auto 48px;
+}
+.account-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.account-tools a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    font-weight: 550;
+    font-size: 14px;
+}
+.account-tools a:hover { color: var(--accent-ink); }
+.account-tools .icon { width: 18px; }
+.account-card {
+    display: grid;
+    grid-template-columns: 45% minmax(0, 1fr);
+    min-height: 488px;
+    border-radius: 24px;
+    background: var(--panel);
+    box-shadow: 0 18px 60px #112e4e1c, 0 3px 10px #1026410a, 0 0 0 1px var(--line);
+}
+.account-brand {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 24px 0 0 24px;
+    background:
+        url("../images/waves.svg") center bottom / 100% 40% no-repeat,
+        radial-gradient(ellipse at 55% 45%, #365f85, transparent 70%),
+        linear-gradient(155deg, var(--navy), #112944);
+}
+.account-brand .brand { position: absolute; top: 32px; left: 34px; margin: 0; }
+.account-art { width: 92%; height: auto; }
+.account-body { padding: clamp(32px, 5vw, 64px); align-self: center; }
+.account-body h1 { font-size: clamp(30px, 4vw, 36px); letter-spacing: -.04em; }
+.account-body p { margin-top: 7px; color: var(--muted); }
+.account-body form { margin-top: 29px; }
+.account-body label { display: block; font-size: 14px; font-weight: 600; margin: 20px 0 7px; color: var(--ink); }
+.account-input { display: flex; align-items: center; position: relative; }
+.account-input > .icon { position: absolute; left: 15px; width: 18px; pointer-events: none; color: var(--muted); }
+.account-input input {
+    min-width: 0;
+    width: 100%;
+    height: 48px;
+    border: 1px solid var(--stroke);
+    padding: 0 13px 0 44px;
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--panel);
+}
+.account-input input[name="password"] { padding-right: 46px; }
+.account-input input:focus {
+    outline: none;
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+}
+.account-input input[aria-invalid="true"] { border-color: var(--danger); }
+.reveal { position: absolute; right: 6px; }
+.reveal .icon { width: 18px; }
+input[type="password"] + .reveal .icon:last-child,
+input[type="text"] + .reveal .icon:first-child { display: none; }
+.account-body .errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0;
+    color: var(--danger);
+    font-size: 14px;
+}
+.account-body .nonfield { background: var(--danger-soft); padding: 10px 14px; border-radius: 9px; }
+.account-body .button.primary { width: 100%; min-height: 48px; margin-top: 28px; font-size: 15px; background: var(--ink); color: var(--panel); }
+.account-body .button.primary:hover { background: var(--accent-ink); }
+@media (max-width: 740px) {
+    .account-page { max-width: 450px; margin-bottom: 0; }
+    .account-card { grid-template-columns: minmax(0, 1fr); min-height: 0; border-radius: 18px; }
+    .account-brand { height: 110px; display: flex; justify-content: space-between; padding-left: 24px; border-radius: 18px 18px 0 0; }
+    .account-brand .brand { position: static; align-self: center; font-size: 22px; gap: 7px; }
+    .account-brand .brand img { width: 32px; height: 32px; }
+    .account-art { width: 38%; max-height: 110px; }
+    .account-body { padding: 32px clamp(20px, 6.5vw, 36px) 36px; }
+    .account-body form { margin-top: 24px; }
+}

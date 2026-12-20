@@ -34,14 +34,26 @@ Open http://127.0.0.1:8000/
 
 ## User directory
 
-The home page redirects to `/users/`. Keep this project on localhost with
-test data until authentication and permissions are implemented. The directory
-currently allows visitors to view, create, edit and delete accounts.
+The public home page at `/` shows role counts. Use **Sign in** or open
+`/accounts/login/` with the username and password of an active account.
+After signing in, Django opens the requested page or defaults to `/users/`.
+**Sign out** posts to `/accounts/logout/` and returns to the home page.
+
+For a new development database, create the first administrator from
+`01-Django-full-stack/` with `uv run python mysite/manage.py createsuperuser`.
+
+Signed-in users can browse the directory and view profiles. Creating,
+editing and deleting accounts require `users.add_user`, `users.change_user`
+and `users.delete_user`, respectively. These permissions apply across the
+directory. The Staff flag alone grants none of them.
 
 ### Template structure
 
-- `mysite/templates/base.html` defines the page shell and the navigation,
-  breadcrumb, content, tools, dialogs, stylesheet and script blocks.
+- `mysite/templates/layout.html` shares the document and theme across the
+  home page, sign-in page and workspace.
+- `mysite/templates/base.html` defines the workspace shell and navigation.
+- `mysite/apps/accounts/templates/accounts/` contains the sign-in layout
+  and form. The app uses the existing `users.User` model.
 - `mysite/templates/components/` contains shared field, message, icon and
   pagination templates.
 - `mysite/apps/users/templates/users/base.html` extends the shell with the
@@ -62,18 +74,18 @@ only changes the username, email, first name and last name.
 Run from `01-Django-full-stack/` after syncing with uv.
 
 ```bash
-uv run python mysite/manage.py test apps.users
+uv run python mysite/manage.py test apps.accounts apps.users apps.faker
 uv run python mysite/manage.py makemigrations --check --dry-run
 uv run python mysite/manage.py migrate --check
-uv run djlint mysite/templates mysite/apps/users/templates --lint
+uv run djlint mysite/templates mysite/apps/users/templates mysite/apps/accounts/templates --lint
 ```
 
 ## Test user generator
 
 The development-only [Faker app](mysite/apps/faker/README.md) is available
 at `/faker/`. Select a locale and 1–10 accounts per batch. Previewing the
-examples does not save anything. To generate users, sign in through Django
-Admin with an account that can add users. Use only a development database.
+examples does not save anything. To generate users, sign in with an
+account that can add users. Use only a development database.
 
 ```bash
 uv run python mysite/manage.py test apps.faker

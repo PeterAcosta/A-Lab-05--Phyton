@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+
+{% load static %}
+
+{% block title %}Home · User management with Django{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block body %}
+    {% url 'users:user_list' as directory %}
+    {% url 'faker:generate' as generator %}
+    <header class="home-header">
+        <div class="home-width">
+            <a class="home-brand" href="{% url 'home' %}">
+                <img src="{% static 'images/brand.svg' %}" width="40" height="40" alt="">
+                {{ brand_name }}
+            </a>
+            <nav aria-label="Main">
+                <a href="{% url 'home' %}" aria-current="page">Home</a>
+                <a class="directory-link" href="{{ directory }}">Users</a>
+                {% if generator %}
+                    <a href="{{ generator }}">
+                        {% include "components/icon.html" with name="wand-sparkles" %}
+
+                        Faker
+                    </a>
+                {% endif %}
+            </nav>
+            {% include "components/theme_switch.html" %}
+            {% include "components/session.html" %}
+        </div>
+    </header>
+    <main id="main" class="home-width">
+        <section class="intro" aria-labelledby="home-title">
+            <div class="intro-text">
+                <h1 id="home-title">
+                    Manage users
+                    <br>
+                    with <span>Django</span><b>.</b>
+                </h1>
+                <p>Create accounts, edit profiles, and find people by name, email, or role in the <span>{{ brand_name }}</span> directory.</p>
+                <div class="intro-actions">
+                    <a class="button primary" href="{{ directory }}">
+                        View users
+                        {% include "components/icon.html" with name="arrow-left" %}
+                    </a>
+                    {% if perms.users.add_user %}
+                        <a class="button" href="{% url 'users:user_create' %}">
+                            {% include "components/icon.html" with name="user-plus" %}
+
+                            New user
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <img class="intro-art" src="{% static 'images/directory.svg' %}" width="600" height="470" alt="" fetchpriority="high">
+        </section>
+        <section class="role-browser" aria-labelledby="browse-title">
+            <h2 id="browse-title">Browse by role</h2>
+            <div class="role-links">
+                {% include "components/role_link.html" with role="admin" label="Administrators" icon="shield-check" count=admin_count %}
+                {% include "components/role_link.html" with role="staff" label="Staff" icon="briefcase-business" count=staff_count %}
+                {% include "components/role_link.html" with role="member" label="Members" icon="user-round" count=member_count %}
+            </div>
+        </section>
+    </main>
+{% endblock %}

@@ -1,0 +1,10 @@
+<a class="role-link role-{{ role }}" href="{{ directory }}?role={{ role }}">
+    <span class="role-icon">
+        {% include "components/icon.html" with name=icon %}
+    </span>
+    <span>
+        <strong>{{ label }}</strong>
+        {{ count }} user{{ count|pluralize }}
+    </span>
+    {% include "components/icon.html" with name="chevron-right" %}
+</a>

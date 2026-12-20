@@ -1,0 +1,18 @@
+{% if user.is_authenticated %}
+    <form method="post" action="{% url 'accounts:logout' %}" class="session-action">
+        {% csrf_token %}
+        <button type="submit" class="button" aria-label="Sign out" title="Sign out @{{ user.username }}">
+            {% include "components/icon.html" with name="log-out" %}
+
+            <span>Sign out</span>
+        </button>
+    </form>
+{% else %}
+    <a class="button session-action"
+       href="{% url 'accounts:login' %}{% if request.resolver_match.namespace == 'faker' %}?next={{ request.path|urlencode }}{% endif %}"
+       aria-label="Sign in">
+        {% include "components/icon.html" with name="log-in" %}
+
+        <span>Sign in</span>
+    </a>
+{% endif %}
