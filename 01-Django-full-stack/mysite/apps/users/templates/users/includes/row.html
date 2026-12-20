@@ -1,3 +1,5 @@
+{% load user_permissions %}
+
 <tr>
     <th scope="row">
         <a class="identity" href="{% url 'users:user_detail' account.pk %}{{ view.directory_query }}">
@@ -33,7 +35,7 @@
                aria-label="View profile for {{ account.username }}">
                 {% include "components/icon.html" with name="eye" %}
             </a>
-            {% if perms.users.change_user %}
+            {% if request.user|can_edit_user:account %}
                 <a class="icon-button"
                    href="{% url 'users:user_update' account.pk %}{{ view.directory_query }}"
                    title="Edit"

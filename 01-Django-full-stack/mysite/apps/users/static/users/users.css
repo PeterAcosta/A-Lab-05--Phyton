@@ -188,6 +188,37 @@ tbody tr:hover { background: var(--inset); }
 .status::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
 .status.active { color: var(--success); background: var(--success-soft); }
 .status.active::before { background: var(--accent); }
+button.status {
+    position: relative;
+    min-height: 36px;
+    padding: 4px;
+    margin-left: -4px;
+    background: transparent;
+}
+button.status::before { width: 28px; height: 17px; border-radius: 10px; }
+button.status::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    width: 11px;
+    height: 11px;
+    background: var(--panel);
+    border-radius: 50%;
+}
+button.status.active::after { left: 18px; }
+button.status:hover { background: var(--accent-soft); }
+.status-dialog {
+    width: min(420px, 92vw);
+    padding: 0;
+    margin: auto;
+    font-size: 15px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.status-dialog::backdrop { background: #0e1c3080; backdrop-filter: blur(4px); }
+.status-dialog h2 { font-size: 22px; }
+.status-dialog .panel-body p { margin-top: 10px; }
+.status-dialog .panel-actions { flex-wrap: wrap; }
 .joined span, .identity-text .compact-email { display: none; }
 .actions { justify-content: center; }
 .actions .icon { width: 17px; height: 17px; }
@@ -247,7 +278,29 @@ legend {
 legend .icon { color: var(--accent-ink); }
 .field-grid { clear: both; gap: 18px 22px; }
 .field label { font-size: 14px; font-weight: 550; }
-.field input { width: 100%; margin-top: 6px; height: 44px; }
+.field input, .field select { width: 100%; margin-top: 6px; height: 44px; }
+.profile-form .identity { clear: both; }
+.account-access { font-size: 14px; font-weight: 550; }
+.fixed-role .role { min-height: 44px; margin-top: 6px; color: var(--muted); }
+.status-options { display: flex; gap: 10px; margin-top: 6px; }
+.status-options label {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    border: 1px solid var(--stroke);
+    border-radius: 9px;
+    color: var(--muted);
+    cursor: pointer;
+}
+.status-options input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent-ink); }
+.status-options label:has(:checked) { background: var(--accent-soft); border-color: var(--accent-ink); color: var(--ink); }
+.status-options label:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.access-warning { margin-top: 16px; color: var(--danger); }
+.account-access:not(:has(option[value="admin"]:checked)) .admin-warning,
+.account-access:not(:has(input[value="inactive"]:checked)) .self-warning { display: none; }
 .field input[aria-invalid="true"] { border-color: var(--danger); }
 .field label span, .errorlist { color: var(--danger); }
 .form-alert { background: var(--danger-soft); color: var(--danger); border-radius: 8px; margin: 24px 24px 0; padding: 12px; }

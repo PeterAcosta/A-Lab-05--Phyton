@@ -16,7 +16,11 @@
             <div>
                 <h1>{% if object %}Edit user{% else %}New user{% endif %}</h1>
                 {% if object %}<p>ID {{ object.pk }}</p>{% endif %}
-                <p>Fields marked with an asterisk (*) are required.</p>
+                {% if form.username %}
+                    <p>Fields marked with an asterisk (*) are required.</p>
+                {% else %}
+                    <p>You can change this account’s status. Profile details and role are read-only.</p>
+                {% endif %}
             </div>
         </header>
         <form class="panel profile-form" method="post">
@@ -33,13 +37,27 @@
 
                     Profile details
                 </legend>
-                <div class="field-grid">
-                    {% include "components/field.html" with field=form.username label="Username" %}
-                    {% include "components/field.html" with field=form.email label="Email address" %}
-                    {% include "components/field.html" with field=form.first_name label="First name" %}
-                    {% include "components/field.html" with field=form.last_name label="Last name" %}
-                </div>
+                {% if form.username %}
+                    <div class="field-grid">
+                        {% include "components/field.html" with field=form.username label="Username" %}
+                        {% include "components/field.html" with field=form.email label="Email address" %}
+                        {% include "components/field.html" with field=form.first_name label="First name" %}
+                        {% include "components/field.html" with field=form.last_name label="Last name" %}
+                    </div>
+                {% else %}
+                    <div class="identity">
+                        {% include "users/includes/avatar.html" with account=object %}
+
+                        <div class="identity-text">
+                            <strong>{{ object.get_full_name|default:object.username }}</strong>
+                            <span>@{{ object.username }}{% if object.email %} · {{ object.email }}{% endif %}</span>
+                        </div>
+                    </div>
+                {% endif %}
             </fieldset>
+            {% if form.status %}
+                {% include "users/includes/account_access.html" %}
+            {% endif %}
             {% if not object %}
                 <fieldset>
                     <legend>

@@ -1,5 +1,7 @@
 {% extends "users/base.html" %}
 
+{% load user_permissions %}
+
 {% block title %}Profile · {{ target_user.username }}{% endblock %}
 
 {% block section %}Profile{% endblock %}
@@ -62,7 +64,7 @@
                     </dd>
                 </div>
             </dl>
-            {% if perms.users.delete_user or perms.users.change_user %}
+            {% if perms.users.delete_user or request.user|can_edit_user:target_user %}
                 <div class="panel-actions">
                     {% if perms.users.delete_user %}
                         <a class="button plain danger" href="{% url 'users:user_delete' target_user.pk %}{{ view.directory_query }}">
@@ -71,7 +73,7 @@
                             Delete
                         </a>
                     {% endif %}
-                    {% if perms.users.change_user %}
+                    {% if request.user|can_edit_user:target_user %}
                         <a class="button primary" href="{% url 'users:user_update' target_user.pk %}{{ view.directory_query }}">
                             {% include "components/icon.html" with name="pencil" %}
 

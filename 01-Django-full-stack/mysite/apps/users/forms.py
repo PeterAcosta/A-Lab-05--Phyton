@@ -1,11 +1,14 @@
-"""Forms for creating users and editing their public profile fields."""
+"""Forms for creating accounts and editing authorized user fields."""
 
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UsernameField
 
 from .models import User
+from .permissions import can_change_role, can_change_status
 
 PROFILE_FIELDS = ('username', 'email', 'first_name', 'last_name')
+ACCOUNT_STATUSES = {'active': True, 'inactive': False}
+ROLE_CHOICES = [('member', 'Member'), ('staff', 'Staff'), ('admin', 'Administrator')]
 
 
 class RequiredEmailMixin:
@@ -25,12 +28,34 @@ class CustomUserCreationForm(RequiredEmailMixin, UserCreationForm):
 
 
 class CustomUserChangeForm(RequiredEmailMixin, forms.ModelForm):
-    """Form for updating existing users."""
+    """Expose only the fields that the operator can update."""
     class Meta:
         """Metadata for the custom user change form."""
         model = User
         fields = PROFILE_FIELDS
         field_classes = {'username': UsernameField}
+
+    def __init__(self, *args, operator=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if operator is None:
+            return
+        can_edit_profile = operator.has_perm('users.change_user')
+        if not can_edit_profile:
+            self.fields.clear()
+        if can_change_status(operator, self.instance):
+            self.fields['status'] = forms.ChoiceField(
+                choices=[(key, key.title()) for key in ACCOUNT_STATUSES],
+                initial='active' if self.instance.is_active else 'inactive',
+                widget=forms.RadioSelect,
+                required=not can_edit_profile,
+            )
+        if can_change_role(operator, self.instance):
+            role = 'staff' if self.instance.is_staff else 'member'
+            self.fields['role'] = forms.ChoiceField(
+                choices=ROLE_CHOICES,
+                initial='admin' if self.instance.is_superuser else role,
+                required=False,
+            )
 
     def clean_username(self):
         """Apply the same case-insensitive uniqueness rule as user creation."""
@@ -38,3 +63,12 @@ class CustomUserChangeForm(RequiredEmailMixin, forms.ModelForm):
         if User.objects.exclude(pk=self.instance.pk).filter(username__iexact=username).exists():
             raise self.instance.unique_error_message(User, ['username'])
         return username
+
+    def save(self, commit=True):
+        """Map validated selections to Django flags, preserving omitted values."""
+        if status := self.cleaned_data.get('status'):
+            self.instance.is_active = ACCOUNT_STATUSES[status]
+        if role := self.cleaned_data.get('role'):
+            self.instance.is_staff = role in ('staff', 'admin')
+            self.instance.is_superuser = role == 'admin'
+        return super().save(commit=commit)

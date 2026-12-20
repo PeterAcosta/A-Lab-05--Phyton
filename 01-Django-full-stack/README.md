@@ -47,6 +47,18 @@ editing and deleting accounts require `users.add_user`, `users.change_user`
 and `users.delete_user`, respectively. These permissions apply across the
 directory. The Staff flag alone grants none of them.
 
+Use **Edit user** or the status switch in the directory or on a profile to
+activate or deactivate an account. Administrators can change the status of
+any account, including their own. Staff can change the status of members
+only. Staff without profile editing permission see a status-only form.
+Members can see statuses but cannot change them. Keep at least one active
+administrator to manage access.
+
+Under **Edit user → Account access**, administrators can assign another
+account the Member, Staff or Administrator role. Administrator grants full
+Django superuser access. Changing a role preserves group memberships and
+individually assigned permissions.
+
 ### Template structure
 
 - `mysite/templates/layout.html` shares the document and theme across the
@@ -66,8 +78,8 @@ directory. The Staff flag alone grants none of them.
   and progressive enhancements. No frontend build or CDN is required.
 
 Search, filters, ordering and pagination use GET parameters. The displayed
-roles reflect Django's existing superuser and staff flags. Editing a profile
-only changes the username, email, first name and last name.
+roles reflect Django's existing superuser and staff flags. Profile fields
+are limited to username, email, first name and last name.
 
 ### Local checks
 
