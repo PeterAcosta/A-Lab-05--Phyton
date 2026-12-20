@@ -16,7 +16,7 @@
 
                 <div>
                     <div class="user-title">
-                        <h1 id="profile-title">{{ target_user.get_full_name|default:target_user.username }}</h1>
+                        <h1 id="profile-title">{{ target_user.display_name }}</h1>
                         {% include "users/includes/user_id.html" with account=target_user %}
                     </div>
                     <p>@{{ target_user.username }}</p>

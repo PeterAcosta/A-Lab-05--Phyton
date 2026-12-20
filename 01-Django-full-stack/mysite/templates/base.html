@@ -22,7 +22,7 @@
                 </span>
                 <div class="workspace-label">
                     {% if user.is_authenticated %}
-                        <strong>{{ user.get_full_name|default:user.username }}</strong>
+                        <strong>{{ user.display_name }}</strong>
                         <span>@{{ user.username }}</span>
                     {% else %}
                         <strong>{{ brand_name }}</strong>

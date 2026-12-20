@@ -45,17 +45,17 @@
                 </legend>
                 {% if form.username %}
                     <div class="field-grid">
-                        {% include "components/field.html" with field=form.username label="Username" %}
-                        {% include "components/field.html" with field=form.email label="Email address" %}
-                        {% include "components/field.html" with field=form.first_name label="First name" %}
-                        {% include "components/field.html" with field=form.last_name label="Last name" %}
+                        {% include "components/field.html" with field=form.username %}
+                        {% include "components/field.html" with field=form.email %}
+                        {% include "components/field.html" with field=form.first_name %}
+                        {% include "components/field.html" with field=form.last_name %}
                     </div>
                 {% else %}
                     <div class="identity">
                         {% include "users/includes/avatar.html" with account=object %}
 
                         <div class="identity-text">
-                            <strong>{{ object.get_full_name|default:object.username }}</strong>
+                            <strong>{{ object.display_name }}</strong>
                             <span>@{{ object.username }}{% if object.email %} · {{ object.email }}{% endif %}</span>
                         </div>
                     </div>
@@ -72,7 +72,7 @@
                         Set a password
                     </legend>
                     <div class="field-grid">
-                        {% include "components/field.html" with field=form.password1 label="Password" %}
+                        {% include "components/field.html" with field=form.password1 %}
                         {% include "components/field.html" with field=form.password2 label="Confirm password" %}
                     </div>
                 </fieldset>

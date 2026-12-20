@@ -40,4 +40,8 @@ class User(AbstractUser):
         - last_login
         - date_joined
     """
-    pass
+
+    @property
+    def display_name(self):
+        """Show the username when the account has no full name."""
+        return self.get_full_name() or self.username

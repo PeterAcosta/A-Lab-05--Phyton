@@ -59,7 +59,6 @@ class UserListView(LoginRequiredMixin, DirectoryNavigationMixin, ListView):
     """Display the filtered directory alongside counts for all accounts."""
 
     model = User
-    template_name = 'users/user_list.html'
     context_object_name = 'users'
     paginate_by = 10
 
@@ -125,7 +124,6 @@ class UserListView(LoginRequiredMixin, DirectoryNavigationMixin, ListView):
 class UserDetailView(LoginRequiredMixin, DirectoryNavigationMixin, DetailView):
     """Display the details of a user."""
     model = User
-    template_name = 'users/user_detail.html'
     context_object_name = 'target_user'
 
 
@@ -134,7 +132,6 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessage
     permission_required = 'users.add_user'
     model = User
     form_class = CustomUserCreationForm
-    template_name = 'users/user_form.html'
     success_url = reverse_lazy('users:user_list')
     success_message = 'User %(username)s created.'
 
@@ -143,7 +140,6 @@ class UserUpdateView(LoginRequiredMixin, DirectoryNavigationMixin, UpdateView):
     """Update the allowed profile and account access fields together."""
     model = User
     form_class = CustomUserChangeForm
-    template_name = 'users/user_form.html'
     context_object_name = 'target_user'
 
     @transaction.atomic
@@ -170,7 +166,6 @@ class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DirectoryNavig
     """Delete an existing user."""
     permission_required = 'users.delete_user'
     model = User
-    template_name = 'users/user_confirm_delete.html'
     context_object_name = 'target_user'
     success_message = 'User deleted.'
 

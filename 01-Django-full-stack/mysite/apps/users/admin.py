@@ -40,13 +40,6 @@ class CustomUserAdmin(UserAdmin):
         'groups',
     ]
 
-    search_fields = [
-        'username',
-        'first_name',
-        'last_name',
-        'email',
-    ]
-
     ordering = ['id']
 
     def has_change_permission(self, request, obj=None):

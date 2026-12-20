@@ -16,7 +16,7 @@
                 {% include "users/includes/avatar.html" with account=target_user %}
 
                 <div class="identity-text">
-                    <strong>{{ target_user.get_full_name|default:target_user.username }}</strong>
+                    <strong>{{ target_user.display_name }}</strong>
                     <span>@{{ target_user.username }}</span>
                 </div>
             </div>
