@@ -14,8 +14,14 @@
 
         <header class="page-heading">
             <div>
-                <h1>{% if object %}Edit user{% else %}New user{% endif %}</h1>
-                {% if object %}<p>ID {{ object.pk }}</p>{% endif %}
+                {% if object %}
+                    <div class="user-title">
+                        <h1>Edit user</h1>
+                        {% include "users/includes/user_id.html" with account=object %}
+                    </div>
+                {% else %}
+                    <h1>New user</h1>
+                {% endif %}
                 {% if form.username %}
                     <p>Fields marked with an asterisk (*) are required.</p>
                 {% else %}

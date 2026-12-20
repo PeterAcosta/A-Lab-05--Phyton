@@ -4,7 +4,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm, UsernameField
 
 from .models import User
-from .permissions import can_change_role, can_change_status
+from .permissions import can_change_role, can_change_status, is_last_active_admin
 
 PROFILE_FIELDS = ('username', 'email', 'first_name', 'last_name')
 ACCOUNT_STATUSES = {'active': True, 'inactive': False}
@@ -43,6 +43,7 @@ class CustomUserChangeForm(RequiredEmailMixin, forms.ModelForm):
         if not can_edit_profile:
             self.fields.clear()
         if can_change_status(operator, self.instance):
+            self.status_locked = is_last_active_admin(self.instance, lock=self.is_bound)
             self.fields['status'] = forms.ChoiceField(
                 choices=[(key, key.title()) for key in ACCOUNT_STATUSES],
                 initial='active' if self.instance.is_active else 'inactive',
@@ -56,6 +57,16 @@ class CustomUserChangeForm(RequiredEmailMixin, forms.ModelForm):
                 initial='admin' if self.instance.is_superuser else role,
                 required=False,
             )
+
+    def clean_status(self):
+        """Check the current admin count even if the form was opened earlier."""
+        status = self.cleaned_data['status']
+        if status == 'inactive' and self.status_locked:
+            raise forms.ValidationError(
+                'Activate another administrator before deactivating this account.',
+                code='last_active_admin',
+            )
+        return status
 
     def clean_username(self):
         """Apply the same case-insensitive uniqueness rule as user creation."""

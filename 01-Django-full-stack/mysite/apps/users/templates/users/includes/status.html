@@ -1,41 +1,4 @@
-{% load user_permissions %}
-
-{% if request.user|can_change_status:account %}
-    {% with action=account.is_active|yesno:"Deactivate,Activate" %}
-        <button type="button"
-                class="status {{ account.is_active|yesno:'active,inactive' }}"
-                popovertarget="status-{{ account.pk }}"
-                aria-haspopup="dialog"
-                aria-label="{{ action }} @{{ account.username }}"
-                title="{{ action }} @{{ account.username }}">{{ account.is_active|yesno:"Active,Inactive" }}</button>
-        <div popover
-             class="panel status-dialog"
-             role="dialog"
-             id="status-{{ account.pk }}"
-             aria-labelledby="status-title-{{ account.pk }}"
-             aria-describedby="status-info-{{ account.pk }}">
-            <div class="panel-body">
-                <h2 id="status-title-{{ account.pk }}">{{ action }} @{{ account.username }}?</h2>
-                <p id="status-info-{{ account.pk }}">
-                    {% if account.pk == request.user.pk %}
-                        You’ll be signed out. If you’re the only active administrator, restoring your access will require server access.
-                    {% elif account.is_active %}
-                        This user will lose access until their account is reactivated. Their profile and role will be kept.
-                    {% else %}
-                        This user will be able to sign in again with their existing credentials.
-                    {% endif %}
-                </p>
-            </div>
-            <form class="panel-actions" method="post" action="{% url 'users:user_status' account.pk %}{{ view.directory_query }}">
-                {% csrf_token %}
-                <input type="hidden" name="status" value="{{ account.is_active|yesno:'inactive,active' }}">
-                {% if request.resolver_match.url_name == "user_detail" %}<input type="hidden" name="return_to" value="profile">{% endif %}
-                <button type="button" class="button" popovertarget="status-{{ account.pk }}" popovertargetaction="hide">Cancel</button>
-                <button type="submit" class="button {{ account.is_active|yesno:'destructive,primary' }}">{{ action }}</button>
-            </form>
-        </div>
-    {% endwith %}
-{% elif account.is_active %}
+{% if account.is_active %}
     <span class="status active">Active</span>
 {% else %}
     <span class="status inactive">Inactive</span>

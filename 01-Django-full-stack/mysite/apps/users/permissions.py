@@ -1,5 +1,20 @@
 """Rules for managing individual directory accounts."""
 
+from .models import User
+
+
+def is_last_active_admin(account, *, lock=False):
+    """Keep an active administrator with access to the same admin surfaces."""
+    if not (account.is_active and account.is_superuser):
+        return False
+    others = User.objects.filter(is_active=True, is_superuser=True).exclude(pk=account.pk)
+    if account.is_staff:
+        # A superuser without the staff flag cannot access Django admin.
+        others = others.filter(is_staff=True)
+    if lock:
+        others = others.select_for_update()
+    return not others.exists()
+
 
 def can_change_status(operator, account):
     """Administrators manage every account. Staff manage members only."""

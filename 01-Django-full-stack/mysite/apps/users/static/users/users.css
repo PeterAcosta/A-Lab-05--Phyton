@@ -188,43 +188,26 @@ tbody tr:hover { background: var(--inset); }
 .status::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
 .status.active { color: var(--success); background: var(--success-soft); }
 .status.active::before { background: var(--accent); }
-button.status {
-    position: relative;
-    min-height: 36px;
-    padding: 4px;
-    margin-left: -4px;
-    background: transparent;
-}
-button.status::before { width: 28px; height: 17px; border-radius: 10px; }
-button.status::after {
-    content: "";
-    position: absolute;
-    left: 7px;
-    width: 11px;
-    height: 11px;
-    background: var(--panel);
-    border-radius: 50%;
-}
-button.status.active::after { left: 18px; }
-button.status:hover { background: var(--accent-soft); }
-.status-dialog {
-    width: min(420px, 92vw);
-    padding: 0;
-    margin: auto;
-    font-size: 15px;
-    text-align: left;
-    overflow-wrap: anywhere;
-}
-.status-dialog::backdrop { background: #0e1c3080; backdrop-filter: blur(4px); }
-.status-dialog h2 { font-size: 22px; }
-.status-dialog .panel-body p { margin-top: 10px; }
-.status-dialog .panel-actions { flex-wrap: wrap; }
 .joined span, .identity-text .compact-email { display: none; }
 .actions { justify-content: center; }
 .actions .icon { width: 17px; height: 17px; }
 
 /* Profile, confirmation and forms */
 .record { max-width: 850px; margin: auto; }
+.user-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.user-id { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.user-title .user-id {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 9px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    font-size: 14px;
+    font-weight: 550;
+}
+.user-title .user-id b { color: var(--ink); font-size: 16px; }
 .back {
     display: inline-flex;
     align-items: center;
@@ -281,6 +264,7 @@ legend .icon { color: var(--accent-ink); }
 .field input, .field select { width: 100%; margin-top: 6px; height: 44px; }
 .profile-form .identity { clear: both; }
 .account-access { font-size: 14px; font-weight: 550; }
+.account-access .status { margin-top: 10px; }
 .fixed-role .role { min-height: 44px; margin-top: 6px; color: var(--muted); }
 .status-options { display: flex; gap: 10px; margin-top: 6px; }
 .status-options label {

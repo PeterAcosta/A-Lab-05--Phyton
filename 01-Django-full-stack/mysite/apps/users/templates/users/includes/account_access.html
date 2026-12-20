@@ -5,6 +5,28 @@
         Account access
     </legend>
     <div class="field-grid">
+        {% if form.status_locked %}
+            <div>
+                Status
+                {% include "users/includes/status.html" with account=object %}
+
+                <p class="hint">This is the last active administrator. Activate another administrator before deactivating this account.</p>
+                {{ form.status.errors }}
+            </div>
+        {% else %}
+            <div role="radiogroup" aria-labelledby="status-label">
+                <span id="status-label">Status</span>
+                <div class="status-options">
+                    {% for option in form.status %}
+                        <label>
+                            {{ option.tag }}
+                            {{ option.choice_label }}
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form.status.errors }}
+            </div>
+        {% endif %}
         {% if form.role %}
             {% include "components/field.html" with field=form.role label="Role" %}
 
@@ -14,25 +36,11 @@
                 {% include "users/includes/role.html" with account=object %}
             </div>
         {% endif %}
-        <div role="radiogroup" aria-labelledby="status-label">
-            <span id="status-label">Status</span>
-            <div class="status-options">
-                {% for option in form.status %}
-                    <label>
-                        {{ option.tag }}
-                        {{ option.choice_label }}
-                    </label>
-                {% endfor %}
-            </div>
-            {{ form.status.errors }}
-        </div>
     </div>
     {% if form.role and not object.is_superuser %}
         <p class="access-warning admin-warning">Administrators have full access to all users and settings in Django admin.</p>
     {% endif %}
-    {% if request.user.pk == object.pk %}
-        <p class="access-warning self-warning">
-            Deactivating your own account signs you out. If you’re the only active administrator, restoring access will require server access.
-        </p>
+    {% if request.user.pk == object.pk and not form.status_locked %}
+        <p class="access-warning self-warning">Deactivating your own account will sign you out.</p>
     {% endif %}
 </fieldset>

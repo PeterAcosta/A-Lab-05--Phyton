@@ -13,16 +13,14 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q, Value
 from django.db.models.functions import Coalesce, Concat, Lower, NullIf, Trim
-from django.http import HttpResponseBadRequest
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
 from .forms import ACCOUNT_STATUSES, CustomUserChangeForm, CustomUserCreationForm
 from .models import User
-from .permissions import can_change_status, can_edit_user
+from .permissions import can_edit_user
 
 ROLE_FILTERS = {
     'admin': Q(is_superuser=True),
@@ -50,11 +48,8 @@ class DirectoryNavigationMixin:
     @cached_property
     def directory_query(self):
         """After a change the previous result page may no longer exist."""
-        return self.get_directory_query(include_page=self.request.method == 'GET')
-
-    def get_directory_query(self, *, include_page):
         keys = ['q', 'status', 'role', 'sort']
-        if include_page:
+        if self.request.method == 'GET':
             keys.append('page')
         params = {key: self.request.GET[key] for key in keys if self.request.GET.get(key)}
         return f'?{urlencode(params)}' if params else ''
@@ -132,34 +127,6 @@ class UserDetailView(LoginRequiredMixin, DirectoryNavigationMixin, DetailView):
     model = User
     template_name = 'users/user_detail.html'
     context_object_name = 'target_user'
-
-
-class UserStatusView(LoginRequiredMixin, DirectoryNavigationMixin, View):
-    """Set an explicit status without granting permission to edit a profile."""
-
-    http_method_names = ['post']
-
-    def post(self, request, pk):
-        with transaction.atomic():
-            account = get_object_or_404(User.objects.select_for_update(), pk=pk)
-            if not can_change_status(request.user, account):
-                raise PermissionDenied
-            status = request.POST.get('status')
-            if status not in ACCOUNT_STATUSES:
-                return HttpResponseBadRequest('Choose active or inactive.')
-            account.is_active = ACCOUNT_STATUSES[status]
-            account.save(update_fields=['is_active'])
-
-        if account.pk == request.user.pk and not account.is_active:
-            logout(request)
-            return redirect('home')
-
-        messages.success(request, f'Account @{account.username} is now {status}.')
-        # Only a status filter can remove a row from the current result page.
-        query = self.get_directory_query(include_page=request.GET.get('status') not in ACCOUNT_STATUSES)
-        if request.POST.get('return_to') == 'profile':
-            return redirect(reverse('users:user_detail', args=[pk]) + query)
-        return redirect(reverse('users:user_list') + query)
 
 
 class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):

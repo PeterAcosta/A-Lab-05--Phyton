@@ -8,7 +8,9 @@
             <span class="identity-text">
                 <strong>{{ account.get_full_name|default:account.username }}</strong>
                 <span>
-                    #{{ account.pk }} · <span class="username">@{{ account.username }}</span>
+                    {% include "users/includes/user_id.html" with compact=True %}
+
+                    · <span class="username">@{{ account.username }}</span>
                     {% if account.email %}<span class="compact-email" title="{{ account.email }}">{{ account.email }}</span>{% endif %}
                 </span>
             </span>

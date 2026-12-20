@@ -47,12 +47,16 @@ editing and deleting accounts require `users.add_user`, `users.change_user`
 and `users.delete_user`, respectively. These permissions apply across the
 directory. The Staff flag alone grants none of them.
 
-Use **Edit user** or the status switch in the directory or on a profile to
-activate or deactivate an account. Administrators can change the status of
-any account, including their own. Staff can change the status of members
-only. Staff without profile editing permission see a status-only form.
-Members can see statuses but cannot change them. Keep at least one active
-administrator to manage access.
+The directory and profile show read-only status labels. To activate or
+deactivate an account, open **Edit user**, choose **Active** or **Inactive**
+under **Account access**, and select **Save changes**.
+
+Administrators can change account status, including their own. The last
+active administrator cannot be deactivated in Edit user or Django admin.
+Another active superuser with staff access must remain to use Django admin.
+Staff can change the status of members only. Staff without profile editing
+permission see a status-only form.
+Members can see statuses but cannot change them.
 
 Under **Edit user → Account access**, administrators can assign another
 account the Member, Staff or Administrator role. Administrator grants full

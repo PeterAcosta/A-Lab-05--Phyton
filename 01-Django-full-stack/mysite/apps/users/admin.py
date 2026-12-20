@@ -7,7 +7,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
 from .models import User
-from .permissions import can_change_role, can_change_status
+from .permissions import can_change_role, can_change_status, is_last_active_admin
 
 
 # Unregister the default UserAdmin.
@@ -58,6 +58,8 @@ class CustomUserAdmin(UserAdmin):
     def get_readonly_fields(self, request, obj=None):
         """Only administrators can change roles or grant user permissions."""
         fields = super().get_readonly_fields(request, obj)
+        if obj is not None and is_last_active_admin(obj, lock=request.method == 'POST'):
+            fields = (*fields, 'is_active')
         if obj is None or can_change_role(request.user, obj):
             return fields
         return (*fields, 'is_staff', 'is_superuser', 'groups', 'user_permissions')

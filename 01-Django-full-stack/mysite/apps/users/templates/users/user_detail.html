@@ -15,8 +15,11 @@
                 {% include "users/includes/avatar.html" with account=target_user %}
 
                 <div>
-                    <h1 id="profile-title">{{ target_user.get_full_name|default:target_user.username }}</h1>
-                    <p>@{{ target_user.username }} · ID {{ target_user.pk }}</p>
+                    <div class="user-title">
+                        <h1 id="profile-title">{{ target_user.get_full_name|default:target_user.username }}</h1>
+                        {% include "users/includes/user_id.html" with account=target_user %}
+                    </div>
+                    <p>@{{ target_user.username }}</p>
                 </div>
                 {% include "users/includes/status.html" with account=target_user %}
             </div>

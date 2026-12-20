@@ -14,7 +14,7 @@
             <p>Enter a name, username or email address and press Enter. Filter by status or role to narrow your search.</p>
             <p>Select a name to view the profile and see which actions are available to you.</p>
             {% if request.user.is_superuser or request.user.is_staff %}
-                <p>Change account status in Edit user or use the switch in the directory or profile.</p>
+                <p>Open Edit user, select Active or Inactive under Account access, then select Save changes.</p>
             {% endif %}
             {% if request.user.is_superuser %}
                 <p>To assign a role, open another user’s profile and select Edit user. Choose a role under Account access and save.</p>

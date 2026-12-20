@@ -8,10 +8,6 @@ from django.urls import reverse
 from .models import User
 
 
-def status_url(target):
-    return reverse('users:user_status', args=[target.pk])
-
-
 class UserStatusTests(TestCase):
     """Check the same role boundaries in the interface and on the server."""
 
@@ -25,19 +21,40 @@ class UserStatusTests(TestCase):
         cls.other_member = User.objects.create_user(username='other-member')
         cls.directory = reverse('users:user_list')
 
-    def test_admin_can_manage_all_roles_and_staff_can_manage_members(self):
-        for operator, targets in (
-            (self.admin, [self.other_admin, self.staff, self.member]),
-            (self.staff, [self.member]),
-        ):
+    def test_directory_and_profile_show_read_only_status_for_every_role(self):
+        self.other_member.is_active = False
+        self.other_member.save(update_fields=['is_active'])
+        for operator in (self.admin, self.staff, self.member):
             self.client.force_login(operator)
-            for target in targets:
-                for status in ('inactive', 'active'):
-                    with self.subTest(operator=operator, target=target, status=status):
-                        response = self.client.post(status_url(target), {'status': status})
-                        self.assertRedirects(response, self.directory, fetch_redirect_response=False)
-                        target.refresh_from_db()
-                        self.assertEqual(target.is_active, status == 'active')
+            directory = self.client.get(self.directory)
+            for target, status in ((self.member, 'active'), (self.other_member, 'inactive')):
+                with self.subTest(operator=operator, status=status):
+                    profile = self.client.get(reverse('users:user_detail', args=[target.pk]))
+                    badge = f'<span class="status {status}">{status.title()}</span>'
+                    for page in (directory, profile):
+                        self.assertContains(page, badge, html=True)
+                        self.assertNotContains(page, 'popovertarget="status-')
+                        self.assertNotContains(page, '/status/')
+                        self.assertNotRegex(page.text, r'<input\b[^>]*\bname="status"')
+
+    def test_retired_status_endpoint_cannot_change_accounts(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(f'/users/{self.member.pk}/status/', {'status': 'inactive'})
+        self.assertEqual(response.status_code, 404)
+        self.member.refresh_from_db()
+        self.assertTrue(self.member.is_active)
+
+    def test_admin_can_edit_status_for_all_roles(self):
+        self.client.force_login(self.admin)
+        for target in (self.other_admin, self.staff, self.member):
+            edit = reverse('users:user_update', args=[target.pk])
+            profile = reverse('users:user_detail', args=[target.pk])
+            for status in ('inactive', 'active'):
+                with self.subTest(target=target, status=status):
+                    data = {'username': target.username, 'email': f'{target.username}@example.org', 'status': status}
+                    self.assertRedirects(self.client.post(edit, data), profile)
+                    target.refresh_from_db()
+                    self.assertEqual(target.is_active, status == 'active')
 
     def test_repeated_requests_set_only_the_requested_status(self):
         self.client.force_login(self.staff)
@@ -45,30 +62,16 @@ class UserStatusTests(TestCase):
         expected = account.values().get()
         expected['is_active'] = False
         data = {'status': 'inactive', 'username': 'renamed', 'email': '', 'is_staff': True, 'is_superuser': True}
+        edit = reverse('users:user_update', args=[self.member.pk])
         for _ in range(2):
-            self.client.post(status_url(self.member), data)
+            self.client.post(edit, data)
             self.assertEqual(account.values().get(), expected)
-
-    def test_change_permission_does_not_bypass_role_limits(self):
-        permission = Permission.objects.get_by_natural_key('change_user', 'users', 'user')
-        for operator, targets in (
-            (self.staff, [self.staff, self.colleague, self.admin, self.other_admin]),
-            (self.member, [self.member, self.other_member, self.staff, self.admin]),
-        ):
-            operator.user_permissions.add(permission)
-            self.client.force_login(operator)
-            for target in targets:
-                with self.subTest(operator=operator, target=target):
-                    response = self.client.post(status_url(target), {'status': 'inactive'})
-                    self.assertEqual(response.status_code, 403)
-                    target.refresh_from_db()
-                    self.assertTrue(target.is_active)
 
     def test_staff_cannot_reactivate_another_staff_account(self):
         self.colleague.is_active = False
         self.colleague.save(update_fields=['is_active'])
         self.client.force_login(self.staff)
-        response = self.client.post(status_url(self.colleague), {'status': 'active'})
+        response = self.client.post(reverse('users:user_update', args=[self.colleague.pk]), {'status': 'active'})
         self.assertEqual(response.status_code, 403)
         self.colleague.refresh_from_db()
         self.assertFalse(self.colleague.is_active)
@@ -89,15 +92,61 @@ class UserStatusTests(TestCase):
         self.assertNotIn('is_staff', form.fields)
         self.assertNotIn('is_superuser', form.fields)
 
-    def test_admin_self_deactivation_ends_the_session(self):
+    def test_last_active_admin_cannot_be_deactivated_from_edit_user(self):
+        self.other_admin.is_active = False
+        self.other_admin.save(update_fields=['is_active'])
         self.client.force_login(self.admin)
-        response = self.client.post(status_url(self.admin), {'status': 'inactive'})
-        self.assertRedirects(response, reverse('home'))
-        self.assertNotIn(SESSION_KEY, self.client.session)
+        url = reverse('users:user_update', args=[self.admin.pk])
+        page = self.client.get(url)
+        self.assertContains(page, 'last active administrator')
+        self.assertNotContains(page, 'value="inactive"')
+        data = {'username': self.admin.username, 'email': 'admin@example.org', 'status': 'inactive'}
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['form'].has_error('status', 'last_active_admin'))
         self.admin.refresh_from_db()
-        self.assertFalse(self.admin.is_active)
+        self.assertTrue(self.admin.is_active)
+        self.assertIn(SESSION_KEY, self.client.session)
+        del data['status']
+        self.assertRedirects(self.client.post(url, data), reverse('users:user_detail', args=[self.admin.pk]))
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.email, data['email'])
+        self.assertTrue(self.admin.is_active)
 
-    def test_deactivating_own_account_in_edit_user_also_signs_out(self):
+    def test_django_admin_protects_the_last_account_with_admin_site_access(self):
+        self.client.force_login(self.admin)
+        url = reverse('admin:users_user_change', args=[self.admin.pk])
+        form = self.client.get(url).context['adminform'].form
+        self.assertNotIn('is_active', form.fields)
+        self.assertIn('email', form.fields)
+        # An unchecked checkbox is omitted in the native admin POST.
+        data = {
+            'username': self.admin.username,
+            'email': 'updated@example.org',
+            'date_joined_0': self.admin.date_joined.strftime('%Y-%m-%d'),
+            'date_joined_1': self.admin.date_joined.strftime('%H:%M:%S'),
+            '_save': 'Save',
+        }
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.email, data['email'])
+        self.assertTrue(self.admin.is_active)
+
+    def test_an_open_form_cannot_disable_the_last_admin_after_another_is_deactivated(self):
+        backup = User.objects.create_superuser(username='backup')
+        self.client.force_login(self.admin)
+        url = reverse('users:user_update', args=[self.admin.pk])
+        self.assertContains(self.client.get(url), 'value="inactive"')
+        backup.is_active = False
+        backup.save(update_fields=['is_active'])
+        data = {'username': self.admin.username, 'email': 'admin@example.org', 'status': 'inactive'}
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 200)
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.is_active)
+
+    def test_admin_self_deactivation_ends_the_session(self):
+        User.objects.create_superuser(username='backup')
         self.client.force_login(self.admin)
         url = reverse('users:user_update', args=[self.admin.pk])
         data = {'username': self.admin.username, 'email': 'admin@example.org', 'status': 'inactive'}
@@ -110,22 +159,20 @@ class UserStatusTests(TestCase):
         member_client = Client()
         member_client.force_login(self.member)
         self.client.force_login(self.staff)
-        self.client.post(status_url(self.member), {'status': 'inactive'})
+        self.client.post(reverse('users:user_update', args=[self.member.pk]), {'status': 'inactive'})
         login = reverse('accounts:login', query={'next': self.directory})
         self.assertRedirects(member_client.get(self.directory), login)
 
-    def test_redirect_keeps_filters_and_returns_to_the_original_screen(self):
+    def test_edit_returns_to_profile_and_preserves_filters_without_stale_page(self):
         self.client.force_login(self.staff)
+        edit = reverse('users:user_update', args=[self.member.pk])
         profile = reverse('users:user_detail', args=[self.member.pk])
-        query = '?role=member&sort=id_desc&page=2'
-        response = self.client.post(status_url(self.member) + query, {'status': 'inactive', 'return_to': 'profile'})
+        query = '?status=active&role=member&sort=id_desc'
+        response = self.client.post(edit + query + '&page=2', {'status': 'inactive'})
         self.assertRedirects(response, profile + query)
-        query = '?status=inactive&role=member'
-        response = self.client.post(status_url(self.member) + query + '&page=2', {'status': 'active'})
-        self.assertRedirects(response, self.directory + query)
 
     def test_changes_require_login_csrf_and_a_valid_post(self):
-        url = status_url(self.member)
+        url = reverse('users:user_update', args=[self.member.pk])
         data = {'status': 'inactive'}
         login = reverse('accounts:login', query={'next': url})
         self.assertRedirects(self.client.post(url, data), login, fetch_redirect_response=False)
@@ -133,26 +180,11 @@ class UserStatusTests(TestCase):
         client.force_login(self.staff)
         self.assertEqual(client.post(url, data).status_code, 403)
         self.client.force_login(self.staff)
-        self.assertEqual(self.client.get(url, data).status_code, 405)
+        self.assertEqual(self.client.get(url, data).status_code, 200)
         for payload in ({}, {'status': 'unknown'}):
-            self.assertEqual(self.client.post(url, payload).status_code, 400)
+            self.assertTrue(self.client.post(url, payload).context['form'].has_error('status'))
         self.member.refresh_from_db()
         self.assertTrue(self.member.is_active)
-
-    def test_directory_and_profile_offer_only_authorized_status_controls(self):
-        for operator, allowed in (
-            (self.admin, [self.other_admin, self.colleague, self.other_member]),
-            (self.staff, [self.other_member]),
-            (self.member, []),
-        ):
-            self.client.force_login(operator)
-            directory = self.client.get(self.directory)
-            for target in (self.other_admin, self.colleague, self.other_member):
-                with self.subTest(operator=operator, target=target):
-                    detail = self.client.get(reverse('users:user_detail', args=[target.pk]))
-                    for page in (directory, detail):
-                        self.assertEqual(page.status_code, 200)
-                        self.assertEqual(status_url(target) in page.text, target in allowed)
 
     def test_admin_can_edit_status_and_profile_together(self):
         self.client.force_login(self.admin)
@@ -221,13 +253,17 @@ class UserStatusTests(TestCase):
 
     def test_profile_edit_permission_does_not_grant_status_changes(self):
         permission = Permission.objects.get_by_natural_key('change_user', 'users', 'user')
-        for operator, target in ((self.member, self.other_member), (self.staff, self.colleague), (self.staff, self.admin)):
-            with self.subTest(operator=operator, target=target):
-                operator.user_permissions.add(permission)
-                self.client.force_login(operator)
-                url = reverse('users:user_update', args=[target.pk])
-                self.assertNotContains(self.client.get(url), 'name="status"')
-                data = {'username': target.username, 'email': 'valid@example.org', 'status': 'inactive', 'is_active': False}
-                self.client.post(url, data)
-                target.refresh_from_db()
-                self.assertTrue(target.is_active)
+        for operator, targets in (
+            (self.staff, [self.staff, self.colleague, self.admin, self.other_admin]),
+            (self.member, [self.member, self.other_member, self.staff, self.admin]),
+        ):
+            operator.user_permissions.add(permission)
+            self.client.force_login(operator)
+            for target in targets:
+                with self.subTest(operator=operator, target=target):
+                    url = reverse('users:user_update', args=[target.pk])
+                    self.assertNotContains(self.client.get(url), 'name="status"')
+                    data = {'username': target.username, 'email': 'valid@example.org', 'status': 'inactive', 'is_active': False}
+                    self.client.post(url, data)
+                    target.refresh_from_db()
+                    self.assertTrue(target.is_active)
