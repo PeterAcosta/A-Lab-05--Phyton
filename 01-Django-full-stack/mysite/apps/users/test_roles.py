@@ -34,6 +34,21 @@ class UserRoleTests(TestCase):
                 self.assertFalse(self.target.is_active)
                 self.assertEqual(self.client.get(self.edit).context['form']['role'].value(), role)
 
+    def test_admin_can_change_staff_role_and_status_together(self):
+        """An administrator can demote and deactivate a staff account in one edit."""
+        self.client.force_login(self.admin)
+        edit = reverse('users:user_update', args=[self.staff.pk])
+        page = self.client.get(edit)
+        self.assertContains(page, 'name="role"')
+        self.assertContains(page, 'name="status"')
+
+        data = {'username': self.staff.username, 'email': 'staff@example.org', 'role': 'member', 'status': 'inactive'}
+        self.assertRedirects(self.client.post(edit, data), reverse('users:user_detail', args=[self.staff.pk]))
+        self.staff.refresh_from_db()
+        self.assertFalse(self.staff.is_staff)
+        self.assertFalse(self.staff.is_superuser)
+        self.assertFalse(self.staff.is_active)
+
     def test_invalid_role_prevents_all_changes(self):
         self.client.force_login(self.admin)
         data = {**self.profile, 'role': 'unknown', 'status': 'active', 'first_name': 'Changed'}
