@@ -1,0 +1,13 @@
+<a class="identity {% if sidebar %}sidebar-user{% else %}session-user{% endif %}"
+   href="{% url 'users:user_detail' user.pk %}"
+   title="{{ user.display_name }} (@{{ user.username }})">
+    {% include "users/includes/avatar.html" with account=user %}
+
+    <span class="identity-text">
+        <strong>{{ user.display_name }}</strong>
+        <span>@{{ user.username }}</span>
+    </span>
+    {% if sidebar %}
+        {% include "users/includes/role.html" with account=user %}
+    {% endif %}
+</a>

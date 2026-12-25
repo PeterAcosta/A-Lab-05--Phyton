@@ -158,6 +158,8 @@ kbd {
 .identity-text strong { font-weight: 620; color: var(--ink); font-size: 15px; }
 .identity:hover strong { color: var(--accent-ink); }
 .identity-text > span { font-size: 13px; color: var(--muted); }
+.sidebar-user, .session-user { line-height: 1.375rem; }
+:is(.sidebar-user, .session-user) .identity-text { row-gap: 0; }
 .avatar {
     flex: none;
     width: 40px;
@@ -239,9 +241,54 @@ kbd {
     margin: 6px -17px;
     background: url("../images/waves.svg") center / 100% 100% no-repeat;
 }
+.sidebar-footer:has(.sidebar-user)::before { height: clamp(24px, 100vh - 810px, 212px); }
 .help-link kbd { margin-left: auto; color: inherit; border-color: var(--steel); background: #ffffff05; }
 .admin-link { color: var(--mint); background: #a8dadc12; }
 .admin-link .icon { color: var(--aqua); }
+.sidebar-user {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0;
+    margin-top: 14px;
+    padding: 14px 6px 2px;
+    border-top: 1px solid #a8dadc40;
+}
+.sidebar-user .avatar { box-shadow: 0 0 0 1px #a8dadc55; }
+.sidebar-user .identity-text strong { color: var(--mint); }
+.sidebar-user .identity-text > span, .sidebar-user:hover strong { color: var(--aqua); }
+.sidebar-user .role {
+    grid-column: 2;
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.sidebar-user :is(.role-admin, .role-staff) {
+    margin-inline-start: -7px;
+    padding-inline: 7px;
+    border-radius: 6px;
+}
+.sidebar-user .role .icon { width: 15px; height: 15px; color: inherit; }
+.sidebar-user .role-admin { background: #e6394624; color: #ffc1c5; }
+.sidebar-user .role-staff { background: #a8dadc17; color: var(--aqua); }
+.sidebar-user .role-member { color: #adc1d2; font-weight: 500; }
+@media (max-height: 820px) {
+    .sidebar:has(.sidebar-user) .nav-label { margin-block: 20px 8px; }
+    .sidebar:has(.sidebar-user) .nav-link { padding-block: 9px; }
+}
+@media (max-height: 710px) {
+    .sidebar-footer:has(.sidebar-user)::before { display: none; }
+    .sidebar:has(.sidebar-user) > nav {
+        min-height: 120px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--steel) transparent;
+    }
+    .sidebar:has(.sidebar-user) .nav-label { margin-block: 12px 6px; }
+    .sidebar .nav-link:focus-visible { outline-offset: -3px; }
+}
 .shell { margin-left: var(--sidebar); }
 .nav-hidden .sidebar, .overlay, .close-nav { display: none; }
 .nav-hidden .shell { margin-left: 0; }

@@ -23,6 +23,9 @@
                     Django admin
                 </a>
             {% endif %}
+            {% if user.is_authenticated %}
+                {% include "components/session_user.html" with sidebar=True %}
+            {% endif %}
         </div>
     </aside>
     <div class="overlay" data-close-nav></div>

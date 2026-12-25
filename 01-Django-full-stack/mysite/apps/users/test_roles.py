@@ -21,6 +21,18 @@ class UserRoleTests(TestCase):
         cls.detail = reverse('users:user_detail', args=[cls.target.pk])
         cls.change_user = Permission.objects.get_by_natural_key('change_user', 'users', 'user')
 
+    def test_sidebar_shows_the_signed_in_users_role_on_another_profile(self):
+        for operator, role in ((self.admin, 'Administrator'), (self.staff, 'Staff'), (self.member, 'Member')):
+            with self.subTest(operator=operator):
+                self.client.force_login(operator)
+                response = self.client.get(self.detail)
+                footer = response.text.partition('class="sidebar-footer"')[2].partition('</aside>')[0]
+                profile = reverse('users:user_detail', args=[operator.pk])
+                self.assertIn(f'href="{profile}"', footer)
+                self.assertIn(f'@{operator.username}', footer)
+                self.assertIn(role, footer)
+                self.assertNotIn(f'@{self.target.username}', footer)
+
     def test_directory_shows_django_admin_link_only_to_users_with_admin_access(self):
         directory = reverse('users:user_list')
         admin_link = f'href="{reverse("admin:index")}"'
