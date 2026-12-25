@@ -134,30 +134,8 @@ th:nth-child(4) { width: 11%; }
 th:nth-child(5) { width: 13%; }
 th:last-child, td:last-child { width: 144px; text-align: center; padding-right: 24px; }
 tbody tr:hover { background: var(--inset); }
-.identity, .role, .status, .actions { display: flex; align-items: center; }
-.identity { gap: 12px; min-width: 0; }
-.identity-text { display: grid; gap: 2px; min-width: 0; text-align: left; }
-.identity-text > *, .email span { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-.identity-text strong { font-weight: 620; color: var(--ink); font-size: 15px; }
-.identity:hover strong { color: var(--accent-ink); }
-.identity-text > span { font-size: 13px; color: var(--muted); }
-.avatar {
-    flex: none;
-    width: 40px;
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-size: 14px;
-    font-weight: 650;
-    letter-spacing: -.025em;
-}
-.avatar:is([data-tone="2"], [data-tone="7"]) { color: var(--navy); background: var(--aqua); }
-.avatar:is([data-tone="3"], [data-tone="8"]) { color: var(--danger); background: var(--danger-soft); }
-.avatar:is([data-tone="4"], [data-tone="9"]) { color: #fff; background: var(--steel); }
-.avatar:is([data-tone="5"], [data-tone="0"]) { color: var(--mint); background: var(--navy); }
+.role, .status, .actions { display: flex; align-items: center; }
+.email span { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .role { gap: 6px; }
 .role .icon { color: var(--muted); width: 16px; }
 .directory .role {
@@ -263,6 +241,8 @@ legend .icon { color: var(--accent-ink); }
 .field label { font-size: 14px; font-weight: 550; }
 .field input, .field select { width: 100%; margin-top: 6px; height: 44px; }
 .profile-form .identity { clear: both; }
+.profile-form + .password-form { margin-top: 24px; }
+.password-form .field:first-child { grid-column: 1 / -1; }
 .account-access { font-size: 14px; font-weight: 550; }
 .account-access .status { margin-top: 10px; }
 .fixed-role .role { min-height: 44px; margin-top: 6px; color: var(--muted); }

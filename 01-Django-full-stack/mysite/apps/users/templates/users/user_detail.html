@@ -67,7 +67,7 @@
                     </dd>
                 </div>
             </dl>
-            {% if perms.users.delete_user or request.user|can_edit_user:target_user %}
+            {% if perms.users.delete_user or request.user|can_edit_user:target_user or request.user.pk == target_user.pk %}
                 <div class="panel-actions">
                     {% if perms.users.delete_user %}
                         <a class="button plain danger" href="{% url 'users:user_delete' target_user.pk %}{{ view.directory_query }}">
@@ -81,6 +81,12 @@
                             {% include "components/icon.html" with name="pencil" %}
 
                             Edit user
+                        </a>
+                    {% elif request.user.pk == target_user.pk %}
+                        <a class="button primary" href="{% url 'users:user_update' target_user.pk %}{{ view.directory_query }}">
+                            {% include "components/icon.html" with name="lock" %}
+
+                            Change password
                         </a>
                     {% endif %}
                 </div>

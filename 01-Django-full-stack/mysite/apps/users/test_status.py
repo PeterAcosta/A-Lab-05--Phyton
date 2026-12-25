@@ -236,7 +236,11 @@ class UserStatusTests(TestCase):
         for target in (self.admin, self.colleague, self.staff):
             with self.subTest(target=target):
                 url = reverse('users:user_update', args=[target.pk])
-                self.assertEqual(self.client.get(url).status_code, 403)
+                page = self.client.get(url)
+                if target == self.staff:
+                    self.assertNotContains(page, 'name="status"')
+                else:
+                    self.assertEqual(page.status_code, 403)
                 self.assertEqual(self.client.post(url, {'status': 'inactive'}).status_code, 403)
                 target.refresh_from_db()
                 self.assertTrue(target.is_active)

@@ -16,20 +16,13 @@
         <div class="sidebar-footer">
             {% block tools %}{% endblock %}
 
-            <div class="workspace">
-                <span class="workspace-mark">
-                    {% include "components/icon.html" with name="layers" %}
-                </span>
-                <div class="workspace-label">
-                    {% if user.is_authenticated %}
-                        <strong>{{ user.display_name }}</strong>
-                        <span>@{{ user.username }}</span>
-                    {% else %}
-                        <strong>{{ brand_name }}</strong>
-                        <span>Workspace</span>
-                    {% endif %}
-                </div>
-            </div>
+            {% if request.user.is_active and request.user.is_staff %}
+                <a class="nav-link admin-link" href="{% url 'admin:index' %}">
+                    {% include "components/icon.html" with name="lock" %}
+
+                    Django admin
+                </a>
+            {% endif %}
         </div>
     </aside>
     <div class="overlay" data-close-nav></div>

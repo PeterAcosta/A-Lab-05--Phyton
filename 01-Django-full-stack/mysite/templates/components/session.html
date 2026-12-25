@@ -1,4 +1,12 @@
 {% if user.is_authenticated %}
+    <a class="identity session-user" href="{% url 'users:user_detail' user.pk %}" title="{{ user.display_name }} (@{{ user.username }})">
+        {% include "users/includes/avatar.html" with account=user %}
+
+        <span class="identity-text">
+            <strong>{{ user.display_name }}</strong>
+            <span>@{{ user.username }}</span>
+        </span>
+    </a>
     <form method="post" action="{% url 'accounts:logout' %}" class="session-action">
         {% csrf_token %}
         <button type="submit" class="button" aria-label="Sign out" title="Sign out @{{ user.username }}">
@@ -8,6 +16,7 @@
         </button>
     </form>
 {% else %}
+    <span class="session-divider" aria-hidden="true"></span>
     <a class="button session-action"
        href="{% url 'accounts:login' %}{% if request.resolver_match.namespace == 'faker' %}?next={{ request.path|urlencode }}{% endif %}"
        aria-label="Sign in">

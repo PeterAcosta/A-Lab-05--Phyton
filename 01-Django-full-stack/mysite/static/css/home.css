@@ -16,7 +16,7 @@ body {
     background: color-mix(in srgb, var(--panel) 72%, transparent);
     border-bottom: 1px solid var(--line);
 }
-.home-header .home-width, .home-brand, .home-header nav, .home-header nav a {
+.home-header .home-width, .home-brand, .home-header nav, .home-header nav a, .home-session {
     display: flex;
     align-items: center;
 }
@@ -24,6 +24,7 @@ body {
 .home-brand {
     margin-right: auto;
     gap: 11px;
+    white-space: nowrap;
     color: var(--ink);
     font-size: 25px;
     font-weight: 740;
@@ -42,7 +43,13 @@ body {
     border-radius: 3px;
     background: var(--coral);
 }
-.home-header nav::after { content: ""; height: 24px; border-right: 1px solid var(--stroke); }
+.home-header nav::after, .home-session .session-divider {
+    content: "";
+    height: 24px;
+    border-right: 1px solid var(--stroke);
+}
+.home-session { gap: inherit; }
+.home-session:has(.session-user) { gap: 18px; min-width: 0; }
 .home-header .theme-switch { margin-left: -8px; }
 .home-header .session-action.button {
     background: var(--ink);
@@ -129,18 +136,25 @@ body {
 }
 @media (max-width: 1050px) {
     .home-width { width: 92%; }
+    .home-header .home-width, .home-header nav { gap: 20px; }
     .role-links { gap: 12px; }
     .role-link { padding: 18px 14px; gap: 12px; }
     .role-link strong { font-size: 16px; }
     .role-icon { width: 44px; border-radius: 12px; }
     .role-icon .icon { width: 22px; height: 22px; }
 }
+@media (max-width: 900px) {
+    .home-header .home-width:has(.session-user) { flex-wrap: wrap; row-gap: 8px; padding-block: 10px; }
+    .home-session:has(.session-user) { width: 100%; gap: 12px; }
+    .home-session .session-user { margin-right: auto; }
+    .home-header nav:has(+ .home-session .session-user)::after { display: none; }
+}
 @media (max-width: 800px) {
     .home-width { width: min(92%, 560px); }
-    .home-header .home-width { min-height: 70px; gap: 20px; }
+    .home-header .home-width { min-height: 70px; }
     .home-brand { font-size: 21px; gap: 8px; }
     .home-brand img { width: 34px; height: 34px; border-radius: 10px; }
-    .home-header nav { gap: 20px; font-size: 14px; }
+    .home-header nav { font-size: 14px; }
     .intro { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 20px; padding: 42px 0 24px; }
     .intro h1 { font-size: clamp(40px, 10vw, 60px); }
     .intro p { margin: 18px auto 24px; font-size: 16px; text-wrap: balance; }
@@ -162,6 +176,7 @@ body {
     .intro-art { max-width: 340px; }
 }
 @media (max-width: 410px) {
+    .home-header .home-width, .home-header .home-session { gap: 8px; }
     .home-header nav::after { display: none; }
     .home-header nav { gap: 10px; }
     .home-header .theme-switch { margin: 0 -5px; }

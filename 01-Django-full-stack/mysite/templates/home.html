@@ -5,7 +5,7 @@
 {% block title %}Home · User management with Django{% endblock %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}?v=2">
 {% endblock %}
 
 {% block body %}
@@ -28,8 +28,10 @@
                     </a>
                 {% endif %}
             </nav>
-            {% include "components/theme_switch.html" %}
-            {% include "components/session.html" %}
+            <div class="home-session">
+                {% include "components/theme_switch.html" %}
+                {% include "components/session.html" %}
+            </div>
         </div>
     </header>
     <main id="main" class="home-width">

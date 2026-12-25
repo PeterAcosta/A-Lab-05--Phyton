@@ -47,6 +47,12 @@ editing and deleting accounts require `users.add_user`, `users.change_user`
 and `users.delete_user`, respectively. These permissions apply across the
 directory. The Staff flag alone grants none of them.
 
+To change your own password, select your name in the top bar, then
+**Change password**. If you have profile editing permissions, select
+**Edit user** first. Enter your current password, then enter and confirm
+the new password. Changing your password keeps this session signed in
+and saves no other profile changes.
+
 The directory and profile show read-only status labels. To activate or
 deactivate an account, open **Edit user**, choose **Active** or **Inactive**
 under **Account access**, and select **Save changes**.

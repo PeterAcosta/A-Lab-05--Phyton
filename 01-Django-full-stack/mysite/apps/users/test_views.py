@@ -49,10 +49,24 @@ class UserDirectoryTests(TestCase):
         User.objects.create_user(username='another-member')
         with self.assertNumQueries(1):
             response = Client().get(reverse('home'))
+        self.assertNotContains(response, 'class="avatar"')
         for role, count in {'admin': 1, 'staff': 1, 'member': 2}.items():
             self.assertContains(response, f'href="{self.url}?role={role}"')
             self.assertEqual(response.context[f'{role}_count'], count)
         self.assertNotContains(response, self.member.email)
+
+    def test_header_shows_the_signed_in_user_even_on_another_profile(self):
+        own_profile = reverse('users:user_detail', args=[self.admin.pk])
+        other_profile = reverse('users:user_detail', args=[self.staff.pk])
+        for page in (reverse('home'), self.url, other_profile):
+            with self.subTest(page=page):
+                response = self.client.get(page)
+                header = response.text.partition('</header>')[0]
+                account = header.partition('id="theme"')[2].partition('class="session-action"')[0]
+                self.assertIn(f'href="{own_profile}"', account)
+                self.assertRegex(account, r'class="avatar"[^>]*>\s*AC\s*</span>')
+                self.assertIn('<strong>Ana Costa</strong>', account)
+                self.assertIn('<span>@zoe</span>', account)
 
     def test_search_by_username_name_and_email(self):
         for term in ('alex', 'BRUNO', 'Luna', 'Bruno Luna', 'contact@'):
@@ -125,6 +139,7 @@ class UserViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.admin = User.objects.create_superuser(username='manager')
+        cls.viewer = User.objects.create_user(username='viewer')
         cls.member = User.objects.create_user(username='alex', email='alex@example.org')
         cls.directory = reverse('users:user_list')
         cls.create = reverse('users:user_create')
@@ -141,8 +156,8 @@ class UserViewTests(TestCase):
         self.assertTrue(feedback)
         self.assertContains(response, escape(str(feedback[0])))
 
-    def test_member_can_read_but_cannot_modify_users(self):
-        self.client.force_login(self.member)
+    def test_member_can_read_but_cannot_modify_other_users(self):
+        self.client.force_login(self.viewer)
         for url in (self.directory, self.detail):
             response = self.client.get(url)
             self.assertContains(response, self.member.email)
@@ -153,13 +168,23 @@ class UserViewTests(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 403)
                 self.assertEqual(self.client.post(url).status_code, 403)
 
-    def test_each_user_permission_unlocks_only_its_own_action(self):
+    def test_member_can_reach_only_password_settings_for_their_own_account(self):
         self.client.force_login(self.member)
+        for url in (self.directory, self.detail):
+            self.assertContains(self.client.get(url), f'href="{self.update}"')
+        page = self.client.get(self.update)
+        self.assertContains(page, 'Change password')
+        for field in ('username', 'email', 'status', 'role'):
+            self.assertNotContains(page, f'name="{field}"')
+        self.assertEqual(self.client.post(self.update, {'username': 'renamed'}).status_code, 403)
+
+    def test_each_user_permission_unlocks_only_its_own_action(self):
+        self.client.force_login(self.viewer)
         actions = {'add': self.create, 'change': self.update, 'delete': self.delete}
         for action, url in actions.items():
             with self.subTest(action=action):
                 permission = Permission.objects.get_by_natural_key(f'{action}_user', 'users', 'user')
-                self.member.user_permissions.set([permission])
+                self.viewer.user_permissions.set([permission])
                 self.assertEqual(self.client.get(url).status_code, 200)
                 for page in (self.directory, self.detail):
                     response = self.client.get(page)

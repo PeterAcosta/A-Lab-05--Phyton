@@ -6,7 +6,8 @@ from functools import cached_property
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.contrib.auth import logout
+from django.contrib.auth import logout, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
@@ -16,6 +17,8 @@ from django.db.models.functions import Coalesce, Concat, Lower, NullIf, Trim
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.decorators import method_decorator
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
 from .forms import ACCOUNT_STATUSES, CustomUserChangeForm, CustomUserCreationForm
@@ -136,9 +139,11 @@ class UserCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessage
     success_message = 'User %(username)s created.'
 
 
+@method_decorator(sensitive_post_parameters(), name='dispatch')
 class UserUpdateView(LoginRequiredMixin, DirectoryNavigationMixin, UpdateView):
-    """Update the allowed profile and account access fields together."""
+    """Handle profile edits and personal password changes independently."""
     model = User
+    object: User
     form_class = CustomUserChangeForm
     context_object_name = 'target_user'
 
@@ -146,7 +151,37 @@ class UserUpdateView(LoginRequiredMixin, DirectoryNavigationMixin, UpdateView):
     def post(self, request, *args, **kwargs):
         # Check current roles and save the changes under the same row lock.
         self.queryset = User.objects.select_for_update()
+        if {'old_password', 'new_password1', 'new_password2'} & request.POST.keys():
+            self.object = self.get_object()
+            return self.change_password()
         return super().post(request, *args, **kwargs)
+
+    def change_password(self):
+        """Only the account owner can submit the password form."""
+        if self.object.pk != self.request.user.pk or not self.object.is_active:
+            raise PermissionDenied
+        password_form = PasswordChangeForm(self.object, self.request.POST)
+        if not password_form.is_valid():
+            context = self.get_context_data(password_form=password_form)
+            return self.render_to_response(context)
+        account = password_form.save()
+        update_session_auth_hash(self.request, account)
+        messages.success(self.request, 'Your password has been changed.')
+        return redirect(self.get_success_url())
+
+    def get_context_data(self, **kwargs):
+        operator = self.request.user
+        if self.object.pk == operator.pk:
+            if 'password_form' not in kwargs:
+                password_form = PasswordChangeForm(self.object)
+                password_form.fields['old_password'].widget.attrs.pop('autofocus', None)
+                kwargs['password_form'] = password_form
+            # Never bind password data to the profile form.
+            if not can_edit_user(operator, self.object):
+                kwargs['form'] = None
+            elif 'form' not in kwargs:
+                kwargs['form'] = self.form_class(instance=self.object, operator=operator)
+        return super().get_context_data(**kwargs)
 
     def get_form_kwargs(self):
         if not can_edit_user(self.request.user, self.object):
@@ -159,7 +194,10 @@ class UserUpdateView(LoginRequiredMixin, DirectoryNavigationMixin, UpdateView):
             logout(self.request)
             return redirect('home')
         messages.success(self.request, f'User {account.username} updated.')
-        return redirect(reverse('users:user_detail', args=[account.pk]) + self.directory_query)
+        return redirect(self.get_success_url())
+
+    def get_success_url(self):
+        return reverse('users:user_detail', args=[self.object.pk]) + self.directory_query
 
 
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DirectoryNavigationMixin, SuccessMessageMixin, DeleteView):

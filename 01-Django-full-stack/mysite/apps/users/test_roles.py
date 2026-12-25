@@ -1,4 +1,4 @@
-"""Role selection and access control on the user edit form."""
+"""Role selection and access control in the user directory."""
 
 from django.contrib.auth.models import Permission
 from django.test import TestCase
@@ -8,7 +8,7 @@ from .models import User
 
 
 class UserRoleTests(TestCase):
-    """Only administrators can assign a role to another account."""
+    """Check role-based navigation and who can assign roles."""
 
     @classmethod
     def setUpTestData(cls):
@@ -20,6 +20,19 @@ class UserRoleTests(TestCase):
         cls.edit = reverse('users:user_update', args=[cls.target.pk])
         cls.detail = reverse('users:user_detail', args=[cls.target.pk])
         cls.change_user = Permission.objects.get_by_natural_key('change_user', 'users', 'user')
+
+    def test_directory_shows_django_admin_link_only_to_users_with_admin_access(self):
+        directory = reverse('users:user_list')
+        admin_link = f'href="{reverse("admin:index")}"'
+        non_staff_admin = User.objects.create_user(username='non-staff-admin', is_superuser=True)
+        for operator, visible in ((self.admin, True), (self.staff, True), (self.member, False), (non_staff_admin, False)):
+            with self.subTest(operator=operator):
+                self.client.force_login(operator)
+                response = self.client.get(directory)
+                self.assertContains(response, admin_link, count=int(visible))
+                if visible:
+                    footer = response.text.partition('class="sidebar-footer"')[2].partition('</aside>')[0]
+                    self.assertIn(admin_link, footer)
 
     def test_admin_can_change_roles_without_reactivating_an_account(self):
         self.client.force_login(self.admin)
