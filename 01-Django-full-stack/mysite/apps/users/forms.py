@@ -4,7 +4,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm, UsernameField
 
 from .models import User
-from .permissions import can_change_role, can_change_status, is_last_active_admin
+from .permissions import can_change_role, can_change_status, can_edit_profile, is_last_active_admin
 
 PROFILE_FIELDS = ('username', 'email', 'first_name', 'last_name')
 ACCOUNT_STATUSES = {'active': True, 'inactive': False}
@@ -39,8 +39,8 @@ class CustomUserChangeForm(RequiredEmailMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         if operator is None:
             return
-        can_edit_profile = operator.has_perm('users.change_user')
-        if not can_edit_profile:
+        profile_editable = can_edit_profile(operator, self.instance)
+        if not profile_editable:
             self.fields.clear()
         if can_change_status(operator, self.instance):
             self.status_locked = is_last_active_admin(self.instance, lock=self.is_bound)
@@ -48,7 +48,7 @@ class CustomUserChangeForm(RequiredEmailMixin, forms.ModelForm):
                 choices=[(key, key.title()) for key in ACCOUNT_STATUSES],
                 initial='active' if self.instance.is_active else 'inactive',
                 widget=forms.RadioSelect,
-                required=not can_edit_profile,
+                required=not profile_editable,
             )
         if can_change_role(operator, self.instance):
             role = 'staff' if self.instance.is_staff else 'member'

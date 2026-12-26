@@ -21,9 +21,9 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
-from .forms import ACCOUNT_STATUSES, CustomUserChangeForm, CustomUserCreationForm
+from .forms import ACCOUNT_STATUSES, PROFILE_FIELDS, CustomUserChangeForm, CustomUserCreationForm
 from .models import User
-from .permissions import can_edit_user
+from .permissions import can_change_status, can_edit_user
 
 ROLE_FILTERS = {
     'admin': Q(is_superuser=True),
@@ -162,7 +162,9 @@ class UserUpdateView(LoginRequiredMixin, DirectoryNavigationMixin, UpdateView):
             raise PermissionDenied
         password_form = PasswordChangeForm(self.object, self.request.POST)
         if not password_form.is_valid():
-            context = self.get_context_data(password_form=password_form)
+            # Never bind password data to the profile form.
+            profile_form = self.form_class(instance=self.object, operator=self.request.user)
+            context = self.get_context_data(form=profile_form, password_form=password_form)
             return self.render_to_response(context)
         account = password_form.save()
         update_session_auth_hash(self.request, account)
@@ -170,21 +172,17 @@ class UserUpdateView(LoginRequiredMixin, DirectoryNavigationMixin, UpdateView):
         return redirect(self.get_success_url())
 
     def get_context_data(self, **kwargs):
-        operator = self.request.user
-        if self.object.pk == operator.pk:
-            if 'password_form' not in kwargs:
-                password_form = PasswordChangeForm(self.object)
-                password_form.fields['old_password'].widget.attrs.pop('autofocus', None)
-                kwargs['password_form'] = password_form
-            # Never bind password data to the profile form.
-            if not can_edit_user(operator, self.object):
-                kwargs['form'] = None
-            elif 'form' not in kwargs:
-                kwargs['form'] = self.form_class(instance=self.object, operator=operator)
+        if self.object.pk == self.request.user.pk and 'password_form' not in kwargs:
+            password_form = PasswordChangeForm(self.object)
+            password_form.fields['old_password'].widget.attrs.pop('autofocus', None)
+            kwargs['password_form'] = password_form
         return super().get_context_data(**kwargs)
 
     def get_form_kwargs(self):
-        if not can_edit_user(self.request.user, self.object):
+        data = self.request.POST
+        status_only = 'status' in data and not data.keys() & PROFILE_FIELDS
+        check_permission = can_change_status if status_only else can_edit_user
+        if not check_permission(self.request.user, self.object):
             raise PermissionDenied
         return {**super().get_form_kwargs(), 'operator': self.request.user}
 

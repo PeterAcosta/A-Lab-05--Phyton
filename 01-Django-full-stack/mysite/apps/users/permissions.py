@@ -30,6 +30,13 @@ def can_change_role(operator, account):
     return operator.is_authenticated and operator.is_active and operator.is_superuser and operator.pk != account.pk
 
 
+def can_edit_profile(operator, account):
+    """Active users can edit their own profile without directory-wide permission."""
+    if not operator.is_authenticated or not operator.is_active:
+        return False
+    return operator.pk == account.pk or operator.has_perm('users.change_user')
+
+
 def can_edit_user(operator, account):
     """Allow status-only edits without granting permission to edit profiles."""
-    return operator.has_perm('users.change_user') or can_change_status(operator, account)
+    return can_edit_profile(operator, account) or can_change_status(operator, account)

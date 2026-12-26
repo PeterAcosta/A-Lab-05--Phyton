@@ -1,0 +1,19 @@
+<div class="account-field">
+    <label for="{{ field.id_for_label }}">
+        {{ label|default:field.label }}
+        {% if not field.field.required %}<span>(optional)</span>{% endif %}
+    </label>
+    <div class="account-input">
+        {% if icon %}
+            {% include "components/icon.html" with name=icon %}
+        {% endif %}
+        {{ field }}
+        {% if field.field.widget.input_type == "password" %}
+            <button type="button" class="icon-button reveal" aria-controls="{{ field.id_for_label }}" aria-label="Show password" hidden>
+                {% include "components/icon.html" with name="eye" %}
+                {% include "components/icon.html" with name="eye-off" %}
+            </button>
+        {% endif %}
+    </div>
+    {{ field.errors }}
+</div>

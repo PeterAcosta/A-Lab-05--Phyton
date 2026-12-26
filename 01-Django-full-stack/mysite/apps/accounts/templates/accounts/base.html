@@ -3,19 +3,18 @@
 {% load static %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/public_header.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}?v=3">
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'accounts/login.js' %}?v=2" defer></script>
 {% endblock %}
 
 {% block body %}
-    <div class="account-page">
-        <header class="account-tools">
-            <a href="{% url 'home' %}">
-                {% include "components/icon.html" with name="arrow-left" %}
+    {% include "components/public_header.html" %}
 
-                Back to home
-            </a>
-            {% include "components/theme_switch.html" %}
-        </header>
+    <div class="account-page">
         <main class="account-card" id="main">
             <div class="account-brand">
                 <a class="brand" href="{% url 'home' %}">

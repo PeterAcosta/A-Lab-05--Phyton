@@ -18,19 +18,21 @@
                     <div class="user-title">
                         <h1>Edit user</h1>
                         {% include "users/includes/user_id.html" with account=object %}
+
+                        {% if not form.status %}
+                            {% include "users/includes/role.html" with account=object %}
+                        {% endif %}
                     </div>
                 {% else %}
                     <h1>New user</h1>
                 {% endif %}
                 {% if form.username %}
                     <p>Fields marked with an asterisk (*) are required.</p>
-                {% elif form.status %}
-                    <p>You can change this account’s status. Profile details and role are read-only.</p>
                 {% else %}
-                    <p>Change the password for @{{ object.username }}.</p>
+                    <p>You can change this account’s status. Profile details and role are read-only.</p>
                 {% endif %}
             </div>
-            {% if form and password_form %}
+            {% if password_form %}
                 <a class="button" href="#change-password">
                     {% include "components/icon.html" with name="lock" %}
 
@@ -38,69 +40,67 @@
                 </a>
             {% endif %}
         </header>
-        {% if form %}
-            <form class="panel profile-form" method="post">
-                {% csrf_token %}
-                {% if form.errors %}
-                    <div class="form-alert" role="alert">
-                        Correct the highlighted fields before saving.
-                        {{ form.non_field_errors }}
+        <form class="panel profile-form" method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="form-alert" role="alert">
+                    Correct the highlighted fields before saving.
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            <fieldset>
+                <legend>
+                    {% include "components/icon.html" with name="id-card" %}
+
+                    Profile details
+                </legend>
+                {% if form.username %}
+                    <div class="field-grid">
+                        {% include "components/field.html" with field=form.username %}
+                        {% include "components/field.html" with field=form.email %}
+                        {% include "components/field.html" with field=form.first_name %}
+                        {% include "components/field.html" with field=form.last_name %}
+                    </div>
+                {% else %}
+                    <div class="identity">
+                        {% include "users/includes/avatar.html" with account=object %}
+
+                        <div class="identity-text">
+                            <strong>{{ object.display_name }}</strong>
+                            <span>@{{ object.username }}{% if object.email %} · {{ object.email }}{% endif %}</span>
+                        </div>
                     </div>
                 {% endif %}
+            </fieldset>
+            {% if form.status %}
+                {% include "users/includes/account_access.html" %}
+            {% endif %}
+            {% if not object %}
                 <fieldset>
                     <legend>
-                        {% include "components/icon.html" with name="id-card" %}
+                        {% include "components/icon.html" with name="shield-check" %}
 
-                        Profile details
+                        Set a password
                     </legend>
-                    {% if form.username %}
-                        <div class="field-grid">
-                            {% include "components/field.html" with field=form.username %}
-                            {% include "components/field.html" with field=form.email %}
-                            {% include "components/field.html" with field=form.first_name %}
-                            {% include "components/field.html" with field=form.last_name %}
-                        </div>
-                    {% else %}
-                        <div class="identity">
-                            {% include "users/includes/avatar.html" with account=object %}
-
-                            <div class="identity-text">
-                                <strong>{{ object.display_name }}</strong>
-                                <span>@{{ object.username }}{% if object.email %} · {{ object.email }}{% endif %}</span>
-                            </div>
-                        </div>
-                    {% endif %}
+                    <div class="field-grid">
+                        {% include "components/field.html" with field=form.password1 %}
+                        {% include "components/field.html" with field=form.password2 label="Confirm password" %}
+                    </div>
                 </fieldset>
-                {% if form.status %}
-                    {% include "users/includes/account_access.html" %}
+            {% endif %}
+            <div class="panel-actions">
+                {% if object %}
+                    <a class="button" href="{% url 'users:user_detail' object.pk %}{{ view.directory_query }}">Cancel</a>
+                {% else %}
+                    <a class="button" href="{% url 'users:user_list' %}{{ view.directory_query }}">Cancel</a>
                 {% endif %}
-                {% if not object %}
-                    <fieldset>
-                        <legend>
-                            {% include "components/icon.html" with name="shield-check" %}
+                <button type="submit" class="button primary">
+                    {% include "components/icon.html" with name="check" %}
 
-                            Set a password
-                        </legend>
-                        <div class="field-grid">
-                            {% include "components/field.html" with field=form.password1 %}
-                            {% include "components/field.html" with field=form.password2 label="Confirm password" %}
-                        </div>
-                    </fieldset>
-                {% endif %}
-                <div class="panel-actions">
-                    {% if object %}
-                        <a class="button" href="{% url 'users:user_detail' object.pk %}{{ view.directory_query }}">Cancel</a>
-                    {% else %}
-                        <a class="button" href="{% url 'users:user_list' %}{{ view.directory_query }}">Cancel</a>
-                    {% endif %}
-                    <button type="submit" class="button primary">
-                        {% include "components/icon.html" with name="check" %}
-
-                        {% if object %}Save changes{% else %}Create user{% endif %}
-                    </button>
-                </div>
-            </form>
-        {% endif %}
+                    {% if object %}Save changes{% else %}Create user{% endif %}
+                </button>
+            </div>
+        </form>
         {% if password_form %}
             {% include "users/includes/change_password.html" %}
         {% endif %}

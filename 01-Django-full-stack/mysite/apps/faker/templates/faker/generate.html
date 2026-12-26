@@ -74,11 +74,8 @@
                         </svg>
                         <span>Generate users</span>
                     </button>
-                {% elif request.user.is_authenticated %}
-                    <p class="access-note">You need permission to add users before you can generate accounts.</p>
                 {% else %}
-                    <button class="button primary" type="submit">Sign in to generate users</button>
-                    <p class="access-note">Sign in with an account that can add users. Your selections will be saved.</p>
+                    <p class="access-note">You need permission to add users before you can generate accounts.</p>
                 {% endif %}
             </form>
             <section class="panel batch" aria-live="polite">

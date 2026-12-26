@@ -93,6 +93,29 @@ class UserRoleTests(TestCase):
         self.assertTrue(self.admin.is_staff)
         self.assertTrue(self.admin.is_superuser)
 
+    def test_staff_can_edit_their_own_profile_without_changing_access(self):
+        self.client.force_login(self.staff)
+        detail = reverse('users:user_detail', args=[self.staff.pk])
+        edit = reverse('users:user_update', args=[self.staff.pk])
+        self.assertContains(self.client.get(reverse('users:user_list')), 'aria-label="Edit staff"')
+        self.assertContains(self.client.get(detail), 'Edit user')
+        page = self.client.get(edit)
+        heading = page.text.partition('<div class="user-title">')[2].partition('</div>')[0]
+        self.assertIn('class="role role-staff"', heading)
+        self.assertIn('Staff', heading)
+        self.assertContains(page, 'href="#change-password"')
+        profile = {'username': 'eva', 'email': 'eva@example.org', 'first_name': 'Eva', 'last_name': 'Costa'}
+        self.assertEqual(set(page.context['form'].fields), set(profile))
+
+        data = {**profile, 'role': 'admin', 'status': 'inactive', 'is_staff': False, 'is_superuser': True, 'is_active': False}
+        self.assertRedirects(self.client.post(edit, data), detail)
+        self.staff.refresh_from_db()
+        for field, value in profile.items():
+            self.assertEqual(getattr(self.staff, field), value)
+        self.assertTrue(self.staff.is_active)
+        self.assertTrue(self.staff.is_staff)
+        self.assertFalse(self.staff.is_superuser)
+
     def test_status_or_profile_access_cannot_grant_roles(self):
         for operator, can_edit_profile in [(self.staff, False), (self.staff, True), (self.member, True)]:
             with self.subTest(operator=operator, can_edit_profile=can_edit_profile):

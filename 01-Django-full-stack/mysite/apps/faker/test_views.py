@@ -1,7 +1,5 @@
 """Integration tests for the test user generator."""
 
-from urllib.parse import urlsplit
-
 from django.conf import settings
 from django.contrib.auth import get_permission_codename, get_user_model
 from django.contrib.auth.models import Permission
@@ -25,21 +23,27 @@ class GeneratorViewTests(TestCase):
             get_permission_codename('add', options), options.app_label, options.model_name,
         ))
 
-    def test_public_preview_offers_all_locales_without_creating_users(self):
+    def test_anonymous_requests_redirect_to_sign_in_and_return_to_faker(self):
+        login_url = getattr(settings, 'FAKER_LOGIN_URL', settings.LOGIN_URL)
+        expected = f'{resolve_url(login_url)}?next={self.url}'
+        self.assertRedirects(self.client.get(self.url), expected, fetch_redirect_response=False)
+        response = self.client.post(self.url, {'count': 1, 'locale': 'en_US'})
+        self.assertRedirects(response, expected, fetch_redirect_response=False)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_member_can_preview_all_locales_without_add_permission(self):
+        member = User.objects.create_user(username='member', email='member@example.org')
+        self.client.force_login(member)
         response = self.client.get(self.url, {'count': 10, 'locale': 'es_AR'})
-        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Sample profiles')
+        self.assertNotContains(response, 'data-generate')
         fields = response.context['form'].fields
         self.assertEqual([int(key) for key, _ in fields['count'].choices], list(range(1, 11)))
         self.assertEqual({key for key, _ in fields['locale'].choices}, {'es_AR', 'pt_BR', 'en_US', 'fr_FR', 'de_DE'})
-        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(User.objects.count(), 2)
 
-    def test_generation_requires_sign_in_and_add_permission(self):
+    def test_generation_requires_add_permission_even_for_staff(self):
         data = {'count': 1, 'locale': 'en_US'}
-        response = self.client.post(self.url, data)
-        self.assertEqual(response.status_code, 302)
-        login_url = getattr(settings, 'FAKER_LOGIN_URL', settings.LOGIN_URL)
-        self.assertEqual(urlsplit(response.url).path, urlsplit(resolve_url(login_url)).path)
-        self.assertEqual(self.client.get(self.url).context['form'].initial, data)
         staff = User.objects.create_user(username='staff', email='staff@example.org', is_staff=True)
         self.client.force_login(staff)
         self.assertEqual(self.client.post(self.url, data).status_code, 403)

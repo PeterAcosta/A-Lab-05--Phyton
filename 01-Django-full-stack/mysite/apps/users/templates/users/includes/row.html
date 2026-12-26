@@ -1,6 +1,6 @@
 {% load user_permissions %}
 
-<tr>
+<tr {% if account.pk == request.user.pk %}class="current-user" aria-description="Your account"{% endif %}>
     <th scope="row">
         <a class="identity" href="{% url 'users:user_detail' account.pk %}{{ view.directory_query }}">
             {% include "users/includes/avatar.html" %}
@@ -43,13 +43,6 @@
                    title="Edit"
                    aria-label="Edit {{ account.username }}">
                     {% include "components/icon.html" with name="pencil" %}
-                </a>
-            {% elif request.user.pk == account.pk %}
-                <a class="icon-button"
-                   href="{% url 'users:user_update' account.pk %}{{ view.directory_query }}"
-                   title="Change password"
-                   aria-label="Change password">
-                    {% include "components/icon.html" with name="lock" %}
                 </a>
             {% endif %}
             {% if perms.users.delete_user %}

@@ -2,7 +2,7 @@
 
 from django.conf import settings
 from django.contrib.auth import get_permission_codename, get_user_model
-from django.contrib.auth.mixins import AccessMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.http import HttpResponseRedirect
@@ -14,8 +14,8 @@ from .forms import GenerateUsersForm
 from .services import generate_users, sample_profiles
 
 
-class GenerateUsersView(AccessMixin, FormView):
-    """Allow visitors to sample the locales, but restrict writes to authorized users."""
+class GenerateUsersView(LoginRequiredMixin, FormView):
+    """Require sign-in for previews and add permission for account creation."""
 
     form_class = GenerateUsersForm
     template_name = 'faker/generate.html'
@@ -28,7 +28,7 @@ class GenerateUsersView(AccessMixin, FormView):
         """Check the add permission of the installed user model."""
         options = get_user_model()._meta
         permission = f"{options.app_label}.{get_permission_codename('add', options)}"
-        return self.request.user.is_authenticated and self.request.user.has_perm(permission)
+        return self.request.user.has_perm(permission)
 
     def get_initial(self):
         return self.request.session.get('faker_options', {})
@@ -51,11 +51,6 @@ class GenerateUsersView(AccessMixin, FormView):
 
     def post(self, request, *args, **kwargs):
         if not self.can_generate():
-            # Keep the choices through sign-in, but never auto-submit after it.
-            if not request.user.is_authenticated:
-                form = self.get_form()
-                if form.is_valid():
-                    request.session['faker_options'] = form.cleaned_data
             return self.handle_no_permission()
         return super().post(request, *args, **kwargs)
 

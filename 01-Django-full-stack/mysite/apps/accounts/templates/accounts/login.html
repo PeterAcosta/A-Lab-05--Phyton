@@ -1,12 +1,6 @@
 {% extends "accounts/base.html" %}
 
-{% load static %}
-
 {% block title %}Sign in{% endblock %}
-
-{% block scripts %}
-    <script src="{% static 'accounts/login.js' %}" defer></script>
-{% endblock %}
 
 {% block account_content %}
     <h1>Welcome back</h1>
@@ -15,31 +9,15 @@
         {% csrf_token %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
         {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
-        <label for="{{ form.username.id_for_label }}">Username</label>
-        <div class="account-input">
-            {% include "components/icon.html" with name="user-round" %}
+        {% include "accounts/includes/input.html" with field=form.username icon="user-round" %}
+        {% include "accounts/includes/input.html" with field=form.password icon="lock" %}
 
-            {{ form.username }}
-        </div>
-        {{ form.username.errors }}
-        <label for="{{ form.password.id_for_label }}">Password</label>
-        <div class="account-input">
-            {% include "components/icon.html" with name="lock" %}
-
-            {{ form.password }}
-            <button type="button"
-                    class="icon-button reveal"
-                    aria-controls="{{ form.password.id_for_label }}"
-                    aria-label="Show password"
-                    hidden>
-                {% include "components/icon.html" with name="eye" %}
-                {% include "components/icon.html" with name="eye-off" %}
-            </button>
-        </div>
-        {{ form.password.errors }}
         <button type="submit" class="button primary">
             Sign in
             {% include "components/icon.html" with name="log-in" %}
         </button>
     </form>
+    <p class="account-switch">
+        New here? <a href="{{ alternate_url }}">Create an account</a>
+    </p>
 {% endblock %}

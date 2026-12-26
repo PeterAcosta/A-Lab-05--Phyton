@@ -230,18 +230,23 @@ kbd {
     font-weight: 630;
     box-shadow: 0 4px 10px #0e1c3030, inset 0 1px #ffffff33;
 }
+/* Let the waves fill the space between navigation and account controls. */
+.sidebar::after {
+    content: "";
+    flex: 1;
+    max-height: 290px;
+    margin: auto -17px;
+    transform: translateY(-4%);
+    filter: brightness(1.16);
+    pointer-events: none;
+    background:
+        url("../images/waves.svg") center / 100% 114% no-repeat,
+        radial-gradient(ellipse 65% 44% at 64% 50%, #72abbf23, transparent);
+}
 .sidebar-footer {
-    margin-top: auto;
+    order: 1;
     padding-bottom: 14px;
 }
-.sidebar-footer::before {
-    content: "";
-    display: block;
-    height: clamp(32px, 100vh - 724px, 212px);
-    margin: 6px -17px;
-    background: url("../images/waves.svg") center / 100% 100% no-repeat;
-}
-.sidebar-footer:has(.sidebar-user)::before { height: clamp(24px, 100vh - 810px, 212px); }
 .help-link kbd { margin-left: auto; color: inherit; border-color: var(--steel); background: #ffffff05; }
 .admin-link { color: var(--mint); background: #a8dadc12; }
 .admin-link .icon { color: var(--aqua); }
@@ -279,7 +284,6 @@ kbd {
     .sidebar:has(.sidebar-user) .nav-link { padding-block: 9px; }
 }
 @media (max-height: 710px) {
-    .sidebar-footer:has(.sidebar-user)::before { display: none; }
     .sidebar:has(.sidebar-user) > nav {
         min-height: 120px;
         overflow-y: auto;
@@ -411,7 +415,7 @@ kbd {
 @media (max-width: 1200px) {
     :root { --sidebar: 220px; --gutter: 26px; }
     .sidebar { padding: 0 12px; }
-    .sidebar-footer::before { margin-inline: -12px; }
+    .sidebar::after { margin-inline: -12px; }
     .help-link { gap: 6px; padding-right: 8px; }
 }
 @media (max-width: 1023px) {

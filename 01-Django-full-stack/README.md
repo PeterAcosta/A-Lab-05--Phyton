@@ -34,24 +34,30 @@ Open http://127.0.0.1:8000/
 
 ## User directory
 
-The public home page at `/` shows role counts. Use **Sign in** or open
-`/accounts/login/` with the username and password of an active account.
-After signing in, Django opens the requested page or defaults to `/users/`.
+The public home page at `/` shows role counts. Visitors can choose
+**Create account** on the home page or register at `/accounts/signup/`.
+Registration creates an active Member account and signs the user in.
+Anyone who registers can view the directory, including email addresses.
+
+Existing users can choose **Sign in** or open `/accounts/login/`.
+After registration or sign-in, Django opens the requested page or defaults to `/users/`.
 **Sign out** posts to `/accounts/logout/` and returns to the home page.
 
 For a new development database, create the first administrator from
 `01-Django-full-stack/` with `uv run python mysite/manage.py createsuperuser`.
 
-Signed-in users can browse the directory and view profiles. Creating,
-editing and deleting accounts require `users.add_user`, `users.change_user`
-and `users.delete_user`, respectively. These permissions apply across the
-directory. The Staff flag alone grants none of them.
+Signed-in users can browse the directory and view profiles. Creating an
+account for someone else requires `users.add_user`. Deleting an account
+requires `users.delete_user`.
+The `users.change_user` permission allows editing profiles across the directory.
+All signed-in users can edit their own username, email, first name and
+last name without that permission. Select your name in the top bar, then
+**Edit user**. Your role is read-only.
 
-To change your own password, select your name in the top bar, then
-**Change password**. If you have profile editing permissions, select
-**Edit user** first. Enter your current password, then enter and confirm
-the new password. Changing your password keeps this session signed in
-and saves no other profile changes.
+To change your password, select **Change password** on the **Edit user**
+page. Enter your current password, then enter and confirm the new password.
+Changing your password keeps this session signed in and saves no other
+profile changes.
 
 The directory and profile show read-only status labels. To activate or
 deactivate an account, open **Edit user**, choose **Active** or **Inactive**
@@ -60,8 +66,8 @@ under **Account access**, and select **Save changes**.
 Administrators can change account status, including their own. The last
 active administrator cannot be deactivated in Edit user or Django admin.
 Another active superuser with staff access must remain to use Django admin.
-Staff can change the status of members only. Staff without profile editing
-permission see a status-only form.
+Staff can change the status of members only. When editing a member, staff
+without `users.change_user` see a status-only form.
 Members can see statuses but cannot change them.
 
 Under **Edit user → Account access**, administrators can assign another
@@ -74,8 +80,8 @@ individually assigned permissions.
 - `mysite/templates/layout.html` shares the document and theme across the
   home page, sign-in page and workspace.
 - `mysite/templates/base.html` defines the workspace shell and navigation.
-- `mysite/apps/accounts/templates/accounts/` contains the sign-in layout
-  and form. The app uses the existing `users.User` model.
+- `mysite/apps/accounts/templates/accounts/` contains the sign-in and registration
+  forms and their shared layout. The app uses the existing `users.User` model.
 - `mysite/templates/components/` contains shared field, message, icon and
   pagination templates.
 - `mysite/apps/users/templates/users/base.html` extends the shell with the
@@ -104,10 +110,10 @@ uv run djlint mysite/templates mysite/apps/users/templates mysite/apps/accounts/
 
 ## Test user generator
 
-The development-only [Faker app](mysite/apps/faker/README.md) is available
+Sign in to open the development-only [Faker app](mysite/apps/faker/README.md)
 at `/faker/`. Select a locale and 1–10 accounts per batch. Previewing the
-examples does not save anything. To generate users, sign in with an
-account that can add users. Use only a development database.
+examples does not save anything. Generating accounts requires permission
+to add users. Use only a development database.
 
 ```bash
 uv run python mysite/manage.py test apps.faker

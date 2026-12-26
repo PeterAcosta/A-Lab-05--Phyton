@@ -16,7 +16,7 @@
         </div>
         {% if perms.users.add_user %}
             <a class="button primary" href="{% url 'users:user_create' %}">
-                {% include "components/icon.html" with name="plus" %}
+                {% include "components/icon.html" with name="user-plus" %}
 
                 New user
             </a>

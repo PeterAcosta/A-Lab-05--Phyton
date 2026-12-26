@@ -68,6 +68,15 @@ class UserDirectoryTests(TestCase):
                 self.assertIn('<strong>Ana Costa</strong>', account)
                 self.assertIn('<span>@zoe</span>', account)
 
+    def test_directory_highlights_only_the_signed_in_users_row(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="current-user"', count=1)
+        row = response.text.partition('class="current-user"')[2].partition('</tr>')[0]
+        self.assertIn(f'@{self.staff.username}', row)
+        filtered = self.client.get(self.url, {'role': 'admin'})
+        self.assertNotContains(filtered, 'class="current-user"')
+
     def test_search_by_username_name_and_email(self):
         for term in ('alex', 'BRUNO', 'Luna', 'Bruno Luna', 'contact@'):
             with self.subTest(term=term):
@@ -168,15 +177,26 @@ class UserViewTests(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 403)
                 self.assertEqual(self.client.post(url).status_code, 403)
 
-    def test_member_can_reach_only_password_settings_for_their_own_account(self):
+    def test_member_can_edit_their_own_profile_without_changing_access(self):
         self.client.force_login(self.member)
-        for url in (self.directory, self.detail):
-            self.assertContains(self.client.get(url), f'href="{self.update}"')
+        self.assertContains(self.client.get(self.directory), f'aria-label="Edit {self.member.username}"')
+        self.assertContains(self.client.get(self.detail), 'Edit user')
         page = self.client.get(self.update)
-        self.assertContains(page, 'Change password')
-        for field in ('username', 'email', 'status', 'role'):
+        self.assertContains(page, 'href="#change-password"')
+        profile = {'username': 'alexandra', 'email': 'alexandra@example.org', 'first_name': 'Alexandra', 'last_name': 'Diaz'}
+        for field in profile:
+            self.assertContains(page, f'name="{field}"')
+        for field in ('status', 'role'):
             self.assertNotContains(page, f'name="{field}"')
-        self.assertEqual(self.client.post(self.update, {'username': 'renamed'}).status_code, 403)
+
+        data = {**profile, 'role': 'admin', 'status': 'inactive', 'is_staff': True, 'is_superuser': True, 'is_active': False}
+        self.assert_success(self.client.post(self.update, data, follow=True), self.detail)
+        self.member.refresh_from_db()
+        for field, value in profile.items():
+            self.assertEqual(getattr(self.member, field), value)
+        self.assertTrue(self.member.is_active)
+        self.assertFalse(self.member.is_staff)
+        self.assertFalse(self.member.is_superuser)
 
     def test_each_user_permission_unlocks_only_its_own_action(self):
         self.client.force_login(self.viewer)

@@ -5,35 +5,14 @@
 {% block title %}Home · User management with Django{% endblock %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'css/home.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/public_header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}?v=3">
 {% endblock %}
 
 {% block body %}
     {% url 'users:user_list' as directory %}
-    {% url 'faker:generate' as generator %}
-    <header class="home-header">
-        <div class="home-width">
-            <a class="home-brand" href="{% url 'home' %}">
-                <img src="{% static 'images/brand.svg' %}" width="40" height="40" alt="">
-                {{ brand_name }}
-            </a>
-            <nav aria-label="Main">
-                <a href="{% url 'home' %}" aria-current="page">Home</a>
-                <a class="directory-link" href="{{ directory }}">Users</a>
-                {% if generator %}
-                    <a href="{{ generator }}">
-                        {% include "components/icon.html" with name="wand-sparkles" %}
+    {% include "components/public_header.html" with active_section="home" %}
 
-                        Faker
-                    </a>
-                {% endif %}
-            </nav>
-            <div class="home-session">
-                {% include "components/theme_switch.html" %}
-                {% include "components/session.html" %}
-            </div>
-        </div>
-    </header>
     <main id="main" class="home-width">
         <section class="intro" aria-labelledby="home-title">
             <div class="intro-text">
@@ -48,7 +27,13 @@
                         View users
                         {% include "components/icon.html" with name="arrow-left" %}
                     </a>
-                    {% if perms.users.add_user %}
+                    {% if not user.is_authenticated %}
+                        <a class="button" href="{% url 'accounts:signup' %}">
+                            {% include "components/icon.html" with name="user-plus" %}
+
+                            Create account
+                        </a>
+                    {% elif perms.users.add_user %}
                         <a class="button" href="{% url 'users:user_create' %}">
                             {% include "components/icon.html" with name="user-plus" %}
 

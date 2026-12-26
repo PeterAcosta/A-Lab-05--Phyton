@@ -9,9 +9,9 @@ are generated separately and listed after the redirect.
 
 Run `uv sync` from `01-Django-full-stack`, then
 `uv run python mysite/manage.py runserver`. Open `/faker/` or select **Faker**
-in the sidebar. The preview is public in development. To save accounts, sign
-in with an existing account that has the **Can add user** permission,
-or a superuser. After sign-in, confirm the batch with **Generate**.
+in the sidebar. If prompted, sign in to return to the generator. Any signed-in
+user can preview sample profiles. Only superusers and accounts with the
+**Can add user** permission can save a batch with **Generate users**.
 
 The generator writes to the active development database. Refreshing the
 results page does not create more accounts. Select **View directory** to

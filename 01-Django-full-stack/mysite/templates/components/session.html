@@ -10,9 +10,10 @@
         </button>
     </form>
 {% else %}
+    {% url 'accounts:login' as login_url %}
     <span class="session-divider" aria-hidden="true"></span>
     <a class="button session-action"
-       href="{% url 'accounts:login' %}{% if request.resolver_match.namespace == 'faker' %}?next={{ request.path|urlencode }}{% endif %}"
+       href="{% if request.path == login_url %}#{{ form.username.id_for_label }}{% else %}{{ alternate_url|default:login_url }}{% endif %}"
        aria-label="Sign in">
         {% include "components/icon.html" with name="log-in" %}
 

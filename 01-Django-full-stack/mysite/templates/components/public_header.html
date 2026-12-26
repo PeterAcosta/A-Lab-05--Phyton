@@ -1,0 +1,27 @@
+{% load static %}
+
+{% url 'users:user_list' as directory %}
+{% url 'faker:generate' as generator %}
+<header class="home-header">
+    <div class="home-width">
+        <a class="home-brand" href="{% url 'home' %}" aria-label="{{ brand_name }}">
+            <img src="{% static 'images/brand.svg' %}" width="40" height="40" alt="">
+            <span>{{ brand_name }}</span>
+        </a>
+        <nav aria-label="Main">
+            <a href="{% url 'home' %}" {% if active_section == 'home' %}aria-current="page"{% endif %}>Home</a>
+            <a href="{{ directory }}" {% if active_section == 'users' %}aria-current="page"{% endif %}>Users</a>
+            {% if generator %}
+                <a href="{{ generator }}" {% if active_section == 'faker' %}aria-current="page"{% endif %}>
+                    {% include "components/icon.html" with name="wand-sparkles" %}
+
+                    Faker
+                </a>
+            {% endif %}
+        </nav>
+        <div class="home-session">
+            {% include "components/theme_switch.html" %}
+            {% include "components/session.html" %}
+        </div>
+    </div>
+</header>
